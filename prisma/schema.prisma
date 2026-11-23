@@ -1,0 +1,304 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ---------- enums ----------
+enum ContentStatus {
+  draft
+  published
+}
+
+enum TemplateRole {
+  both
+  import
+  export
+}
+
+enum NavLocation {
+  header
+  footer_company
+  footer_data
+  footer_top_imports
+  footer_top_exports
+  footer_legal
+}
+
+enum TradeType {
+  import
+  export
+}
+
+enum SubmissionStatus {
+  new
+  contacted
+  closed
+}
+
+
+enum AuditAction {
+  create
+  update
+  delete
+  publish
+  unpublish
+  restore
+  login
+  logout
+  login_failed
+}
+
+// ---------- users ----------
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(120)
+  email        String    @unique @db.VarChar(190)
+  passwordHash String    @db.VarChar(255)
+  active       Boolean   @default(true)
+  lastLogin    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  auditLogs AuditLog[]
+  sessions  Session[]
+  
+
+  @@map("users")
+}
+
+// ---------- pages and their sections (one section = one tab in the portal) ----------
+model Page {
+  id        Int           @id @default(autoincrement())
+  key       String        @unique @db.VarChar(60) // home, about, clients, contact, import, export, search_live ...
+  path      String        @unique @db.VarChar(190)
+  status    ContentStatus @default(draft)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  sections Section[]
+
+  @@map("pages")
+}
+
+model Section {
+  id        Int           @id @default(autoincrement())
+  pageId    Int
+  key       String        @db.VarChar(60) // the tab: hero, top_partners, benefits ...
+  type      String        @db.VarChar(60) // what shape the content has
+  order     Int           @default(0)
+  visible   Boolean       @default(true)
+  content   Json
+  status    ContentStatus @default(draft)
+  deletedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, key])
+  @@index([pageId, order])
+  @@map("sections")
+}
+
+// ---------- FAQs ----------
+model Faq {
+  id        Int           @id @default(autoincrement())
+  question  String        @db.VarChar(255)
+  answer    String        @db.LongText
+  group     String        @db.VarChar(60) // home, about, import_page, data_page ...
+  order     Int           @default(0)
+  status    ContentStatus @default(draft)
+  deletedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([group, order])
+  @@map("faqs")
+}
+
+// ---------- text templates for /data/... and /company/... pages ----------
+model TextTemplate {
+  id        Int           @id @default(autoincrement())
+  key       String        @db.VarChar(60)
+  role      TemplateRole  @default(both)
+  template  String        @db.Text
+  status    ContentStatus @default(draft)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@unique([key, role])
+  @@map("text_templates")
+}
+
+// ---------- SEO ----------
+model Seo {
+  id            Int           @id @default(autoincrement())
+  path          String        @unique @db.VarChar(190)
+  title         String        @db.VarChar(255)
+  description   String        @db.VarChar(500)
+  canonical     String?       @db.VarChar(500)
+  noindex       Boolean       @default(false)
+  ogTitle       String?       @db.VarChar(255)
+  ogDescription String?       @db.VarChar(500)
+  ogImageId     Int?
+  status        ContentStatus @default(draft)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  ogImage Media? @relation("SeoOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+
+  @@map("seo")
+}
+
+// ---------- redirects ----------
+model Redirect {
+  id         Int      @id @default(autoincrement())
+  fromPath   String   @unique @db.VarChar(190)
+  toPath     String   @db.VarChar(500)
+  statusCode Int      @default(308)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("redirects")
+}
+
+// ---------- navigation ----------
+model NavItem {
+  id       Int         @id @default(autoincrement())
+  location NavLocation
+  label    String      @db.VarChar(120)
+  url      String      @db.VarChar(500)
+  parentId Int?
+  order    Int         @default(0)
+  newTab   Boolean     @default(false)
+  visible  Boolean     @default(true)
+
+  parent   NavItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children NavItem[] @relation("NavTree")
+
+  @@index([location, order])
+  @@map("nav_items")
+}
+
+// ---------- site settings (always one row, id = 1) ----------
+model Setting {
+  id                     Int      @id @default(1)
+  siteName               String   @db.VarChar(120)
+  logoLightId            Int?
+  logoDarkId             Int?
+  defaultMetaTitle       String   @db.VarChar(255)
+  defaultMetaDescription String   @db.VarChar(500)
+  defaultOgImageId       Int?
+  dashboardLoginUrl      String   @db.VarChar(500)
+  dashboardSignupUrl     String   @db.VarChar(500)
+  blogUrl                String?  @db.VarChar(500)
+  contactEmail           String   @db.VarChar(190)
+  footerText             String?  @db.Text
+  address                String?  @db.VarChar(500)
+  phone                  String?  @db.VarChar(60)
+  email                  String?  @db.VarChar(190)
+  social                 Json?
+  copyrightText          String?  @db.VarChar(255)
+  analyticsId            String?  @db.VarChar(60)
+  updatedAt              DateTime @updatedAt
+
+  logoLight      Media? @relation("SettingLogoLight", fields: [logoLightId], references: [id], onDelete: SetNull)
+  logoDark       Media? @relation("SettingLogoDark", fields: [logoDarkId], references: [id], onDelete: SetNull)
+  defaultOgImage Media? @relation("SettingOgImage", fields: [defaultOgImageId], references: [id], onDelete: SetNull)
+
+  @@map("settings")
+}
+
+// ---------- inbox ----------
+model Submission {
+  id          Int              @id @default(autoincrement())
+  name        String           @db.VarChar(120)
+  email       String           @db.VarChar(190)
+  phone       String?          @db.VarChar(60)
+  company     String?          @db.VarChar(190)
+  tradeType   TradeType?
+  requirement String?          @db.Text
+  sourcePage  String?          @db.VarChar(190)
+  status      SubmissionStatus @default(new)
+  notes       String?          @db.Text
+  createdAt   DateTime         @default(now())
+
+  @@index([status, createdAt])
+  @@map("submissions")
+}
+
+
+
+// ---------- media ----------
+model Media {
+  id        Int       @id @default(autoincrement())
+  url       String    @db.VarChar(500)
+  fileName  String    @db.VarChar(255)
+  altText   String?   @db.VarChar(255)
+  mime      String    @db.VarChar(100)
+  size      Int
+  width     Int?
+  height    Int?
+  folder    String?   @db.VarChar(120)
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  seoImages       Seo[]     @relation("SeoOgImage")
+  settingsLight   Setting[] @relation("SettingLogoLight")
+  settingsDark    Setting[] @relation("SettingLogoDark")
+  settingsOgImage Setting[] @relation("SettingOgImage")
+
+  @@index([folder])
+  @@map("media")
+}
+
+// ---------- audit log (insert and read only, never updated or deleted) ----------
+model AuditLog {
+  id        Int         @id @default(autoincrement())
+  userId    Int?
+  userName  String      @db.VarChar(120)
+  userEmail String      @db.VarChar(190)
+  action    AuditAction
+  entity    String      @db.VarChar(60)
+  entityId  String?     @db.VarChar(60)
+  location  String?     @db.VarChar(255)
+  changes   Json?
+  ipAddress String?     @db.VarChar(64)
+  userAgent String?     @db.VarChar(500)
+  createdAt DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ---------- login sessions (the browser holds a random token, only its hash is stored here) ----------
+model Session {
+  id         Int      @id @default(autoincrement())
+  tokenHash  String   @unique @db.VarChar(64)
+  userId     Int
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+  ipAddress  String?  @db.VarChar(64)
+  userAgent  String?  @db.VarChar(500)
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
