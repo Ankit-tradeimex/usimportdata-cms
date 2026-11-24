@@ -72,7 +72,7 @@ type AuditOptions<T> = {
   entity: string;
   entityId?: string | ((result: T) => string);
   location?: string; // readable place, e.g. "Import Page > Top partners"
-  changes?: unknown | ((result: T) => unknown);
+  changes?: object | ((result: T) => object);
 };
 
 /*
@@ -80,8 +80,8 @@ type AuditOptions<T> = {
   If either fails, both are rolled back.
 */
 export async function withAudit<T>(
-  options: AuditOptions<T>,
   run: (tx: Prisma.TransactionClient) => Promise<T>,
+  options: AuditOptions<T>,
 ): Promise<T> {
   const meta = await getRequestMeta(); // read before the transaction starts
 
