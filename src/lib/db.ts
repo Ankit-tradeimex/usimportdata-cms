@@ -1,9 +1,9 @@
 import { PrismaClient } from '@/generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
-// builds the connection from DATABASE_URL (mysql://user:password@host:port/database)
-function createClient() {
-  const url = new URL(process.env.DATABASE_URL!);
+// builds a client from a connection string (mysql://user:password@host:port/database)
+export function createClient(connectionUrl: string = process.env.DATABASE_URL!) {
+  const url = new URL(connectionUrl);
   const adapter = new PrismaMariaDb({
     host: url.hostname,
     port: Number(url.port || 3306),
