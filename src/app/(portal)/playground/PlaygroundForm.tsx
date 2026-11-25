@@ -2,15 +2,23 @@
 
 import EditorForm from '@/components/forms/EditorForms';
 import ListField from '@/components/forms/ListFields';
-import { TextField } from '@/components/forms/Fields';
-import { demoAction } from './actions';
 import RichTextField from '@/components/forms/RichTextField';
+import { TextField } from '@/components/forms/Fields';
+import type { Locale } from '@/lib/locale';
+import { demoAction } from './actions';
 
 type Partner = { country: string; share: string };
 
-export default function PlaygroundForm() {
+export default function PlaygroundForm({
+  locale,
+  languageSlot,
+}: {
+  locale: Locale;
+  languageSlot: React.ReactNode;
+}) {
   return (
     <EditorForm
+      languageSlot={languageSlot}
       action={demoAction}
       status="draft"
       lastEdited={{ name: 'Ankit', at: new Date().toISOString() }}
@@ -21,6 +29,7 @@ export default function PlaygroundForm() {
           names: ['heading', 'subheading'],
           content: (
             <>
+              <input type="hidden" name="locale" value={locale} />
               <TextField
                 name="heading"
                 label="Heading"

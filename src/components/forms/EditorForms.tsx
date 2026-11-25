@@ -15,12 +15,20 @@ export type EditorTab = {
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   tabs: EditorTab[];
+  languageSlot?: React.ReactNode;
   status: 'draft' | 'published';
   lastEdited?: { name: string; at: string } | null; // at = ISO date text
   canPublish?: boolean;
 };
 
-export default function EditorForm({ action, tabs, status, lastEdited, canPublish = true }: Props) {
+export default function EditorForm({
+  action,
+  tabs,
+  languageSlot,
+  status,
+  lastEdited,
+  canPublish = true,
+}: Props) {
   const [active, setActive] = useState(tabs[0].key);
   const [edits, setEdits] = useState(0); // goes up with every change
   const [savedEdits, setSavedEdits] = useState(0); // the value of `edits` at the last successful save
@@ -77,6 +85,19 @@ export default function EditorForm({ action, tabs, status, lastEdited, canPublis
       >
         {/* top bar: status, labels, buttons */}
         <div className="sticky top-0 z-20 -mx-1 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+          {languageSlot && (
+            <div
+              onClickCapture={(e) => {
+                // a language link leaves the page, so unsaved work would be lost
+                if (dirty && !window.confirm('You have unsaved changes. Leave without saving?')) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }
+              }}
+            >
+              {languageSlot}
+            </div>
+          )}
           <span
             className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
               status === 'published'
@@ -106,7 +127,7 @@ export default function EditorForm({ action, tabs, status, lastEdited, canPublis
               name="submitter"
               value="save"
               disabled={pending}
-              className="flex h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+              className="flex h-10 cursor-pointer items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
             >
               Save draft
             </button>
@@ -116,7 +137,7 @@ export default function EditorForm({ action, tabs, status, lastEdited, canPublis
                 name="submitter"
                 value="publish"
                 disabled={pending}
-                className="flex h-10 items-center gap-2 rounded-xl bg-linear-to-r from-brand-red to-brand-navy px-5 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-70"
+                className="flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-linear-to-r from-brand-red to-brand-navy px-5 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-70"
               >
                 {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {pending ? 'Saving…' : 'Publish'}

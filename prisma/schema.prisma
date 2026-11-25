@@ -24,6 +24,12 @@ enum TemplateRole {
   export
 }
 
+enum Locale {
+  en
+  es
+  pt
+}
+
 enum NavLocation {
   header
   footer_company
@@ -75,6 +81,79 @@ model User {
   @@map("users")
 }
 
+
+// ---------- As Featured (publications that covered USImportdata) ----------
+model Featured {
+  id         Int           @id @default(autoincrement())
+  slug       String        @unique @db.VarChar(80) // /as-featured/<slug>, locked after publishing
+  name       String        @db.VarChar(80)
+  logoId     Int?
+  imageId    Int?          // screenshot of the article
+  url        String?       @db.VarChar(500)
+  sortOrder  Int           @default(0)
+  showOnHome Boolean       @default(true)
+  status     ContentStatus @default(draft)
+  deletedAt  DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  logo  Media?         @relation("FeaturedLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  image Media?         @relation("FeaturedImage", fields: [imageId], references: [id], onDelete: SetNull)
+  texts FeaturedText[]
+
+  @@index([status, sortOrder])
+  @@map("featured")
+}
+
+model FeaturedText {
+  id          Int    @id @default(autoincrement())
+  featuredId  Int
+  locale      Locale
+  title       String? @db.VarChar(120)
+  summary     String? @db.VarChar(400)
+  description String? @db.VarChar(700)
+  metaTitle   String? @db.VarChar(70)
+
+  featured Featured @relation(fields: [featuredId], references: [id], onDelete: Cascade)
+
+  @@unique([featuredId, locale])
+  @@map("featured_texts")
+}
+
+// ---------- Happy Clients (home section and /clients) ----------
+model Client {
+  id         Int           @id @default(autoincrement())
+  name       String        @db.VarChar(80)
+  logoId     Int?
+  website    String?       @db.VarChar(500)
+  personName String?       @db.VarChar(120)
+  sortOrder  Int           @default(0)
+  showOnHome Boolean       @default(true)
+  status     ContentStatus @default(draft)
+  deletedAt  DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  logo  Media?       @relation("ClientLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  texts ClientText[]
+
+  @@index([status, sortOrder])
+  @@map("clients")
+}
+
+model ClientText {
+  id         Int    @id @default(autoincrement())
+  clientId   Int
+  locale     Locale
+  quote      String? @db.VarChar(300)
+  personRole String? @db.VarChar(120)
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, locale])
+  @@map("client_texts")
+}
+
 // ---------- pages and their sections (one section = one tab in the portal) ----------
 model Page {
   id        Int           @id @default(autoincrement())
@@ -101,11 +180,15 @@ model Section {
   deletedAt DateTime?
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+  locale    Locale        @default(en)
+  draft          Json?     // the unpublished version, or null when there is none
+  draftUpdatedAt DateTime?
+  draftUserName  String?   @db.VarChar(120)
 
   page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
 
-  @@unique([pageId, key])
-  @@index([pageId, order])
+  @@unique([pageId, key, locale])
+  @@index([pageId, locale, order])
   @@map("sections")
 }
 
@@ -120,8 +203,9 @@ model Faq {
   deletedAt DateTime?
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+  locale Locale @default(en)
 
-  @@index([group, order])
+  @@index([group, locale, order])
   @@map("faqs")
 }
 
@@ -132,29 +216,39 @@ model TextTemplate {
   role      TemplateRole  @default(both)
   template  String        @db.Text
   status    ContentStatus @default(draft)
+  draft          Json?     // the unpublished version, or null when there is none
+  draftUpdatedAt DateTime?
+  draftUserName  String?   @db.VarChar(120)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+  locale Locale @default(en)
 
-  @@unique([key, role])
+  @@unique([key, role, locale])
   @@map("text_templates")
 }
 
 // ---------- SEO ----------
 model Seo {
   id            Int           @id @default(autoincrement())
-  path          String        @unique @db.VarChar(190)
-  title         String        @db.VarChar(255)
-  description   String        @db.VarChar(500)
+  path          String        @db.VarChar(190)
+  title         String        @default("") @db.VarChar(255)
+  description   String        @default("") @db.VarChar(500)
   canonical     String?       @db.VarChar(500)
   noindex       Boolean       @default(false)
   ogTitle       String?       @db.VarChar(255)
   ogDescription String?       @db.VarChar(500)
   ogImageId     Int?
   status        ContentStatus @default(draft)
+  draft          Json?     // the unpublished version, or null when there is none
+  draftUpdatedAt DateTime?
+  draftUserName  String?   @db.VarChar(120)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+  locale Locale @default(en)
+  
 
   ogImage Media? @relation("SeoOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  @@unique([path, locale])
 
   @@map("seo")
 }
@@ -182,33 +276,29 @@ model NavItem {
   order    Int         @default(0)
   newTab   Boolean     @default(false)
   visible  Boolean     @default(true)
+  locale Locale @default(en)
 
   parent   NavItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
   children NavItem[] @relation("NavTree")
 
-  @@index([location, order])
+  @@index([location, locale, order])
   @@map("nav_items")
 }
 
 // ---------- site settings (always one row, id = 1) ----------
 model Setting {
   id                     Int      @id @default(1)
-  siteName               String   @db.VarChar(120)
   logoLightId            Int?
   logoDarkId             Int?
-  defaultMetaTitle       String   @db.VarChar(255)
-  defaultMetaDescription String   @db.VarChar(500)
   defaultOgImageId       Int?
   dashboardLoginUrl      String   @db.VarChar(500)
   dashboardSignupUrl     String   @db.VarChar(500)
   blogUrl                String?  @db.VarChar(500)
   contactEmail           String   @db.VarChar(190)
-  footerText             String?  @db.Text
   address                String?  @db.VarChar(500)
   phone                  String?  @db.VarChar(60)
   email                  String?  @db.VarChar(190)
   social                 Json?
-  copyrightText          String?  @db.VarChar(255)
   analyticsId            String?  @db.VarChar(60)
   updatedAt              DateTime @updatedAt
 
@@ -217,6 +307,23 @@ model Setting {
   defaultOgImage Media? @relation("SettingOgImage", fields: [defaultOgImageId], references: [id], onDelete: SetNull)
 
   @@map("settings")
+}
+
+model SettingText {
+  id                     Int           @id @default(autoincrement())
+  locale                 Locale        @unique
+  siteName               String        @default("") @db.VarChar(120)
+  defaultMetaTitle       String        @default("") @db.VarChar(255)
+  defaultMetaDescription String        @default("") @db.VarChar(500)
+  footerText             String?       @db.Text
+  copyrightText          String?       @db.VarChar(255)
+  status                 ContentStatus @default(draft)
+  updatedAt              DateTime      @updatedAt
+  draft          Json?     // the unpublished version, or null when there is none
+  draftUpdatedAt DateTime?
+  draftUserName  String?   @db.VarChar(120)
+
+  @@map("setting_texts")
 }
 
 // ---------- inbox ----------
@@ -257,6 +364,9 @@ model Media {
   settingsLight   Setting[] @relation("SettingLogoLight")
   settingsDark    Setting[] @relation("SettingLogoDark")
   settingsOgImage Setting[] @relation("SettingOgImage")
+  featuredLogos  Featured[] @relation("FeaturedLogo")
+  featuredImages Featured[] @relation("FeaturedImage")
+  clientLogos    Client[]   @relation("ClientLogo")
 
   @@index([folder])
   @@map("media")

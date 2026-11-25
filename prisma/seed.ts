@@ -16,6 +16,7 @@ const PAGES = [
   { key: 'about', path: '/about' },
   { key: 'clients', path: '/clients' },
   { key: 'contact-us', path: '/contact-us' },
+  { key: 'as-featured', path: '/as-featured' },
   { key: 'import', path: '/us-import-data' }, // check this path against your site
   { key: 'export', path: '/us-export-data' }, // check this path against your site
   { key: 'search-live-data', path: '/search-live-data' }, // check this path against your site
@@ -31,11 +32,12 @@ async function seedSite(adminEmail: string) {
     // a legal page has one section holding its text
     if (LEGAL_PAGES.includes(p.key)) {
       await db.section.upsert({
-        where: { pageId_key: { pageId: page.id, key: 'content' } },
+        where: { pageId_key_locale: { pageId: page.id, key: 'content', locale: 'en' } },
         update: {},
         create: {
           pageId: page.id,
           key: 'content',
+          locale: 'en',
           type: 'legal',
           order: 1,
           content: { title: '', effectiveDate: null, intro: '', body: '' },
@@ -43,25 +45,77 @@ async function seedSite(adminEmail: string) {
       });
     }
   }
-
   await db.setting.upsert({
     where: { id: 1 },
     update: {},
     create: {
-      siteName: 'USImportdata',
-      defaultMetaTitle: 'USImportdata',
-      defaultMetaDescription: 'US import and export data.',
       dashboardLoginUrl: 'https://dashboard.example.com/login', // change these in the CMS later
       dashboardSignupUrl: 'https://dashboard.example.com/signup',
       contactEmail: adminEmail,
       social: [],
     },
   });
+
+  // the site-wide texts, one row per language (English first)
+  await db.settingText.upsert({
+    where: { locale: 'en' },
+    update: {},
+    create: {
+      locale: 'en',
+      status: 'published',
+      siteName: 'USImportdata',
+      defaultMetaTitle: 'USImportdata',
+      defaultMetaDescription: 'US import and export data.',
+    },
+  });
+}
+
+const FEATURED = [
+  {
+    slug: 'qz',
+    name: 'Quartz',
+    title: 'Quartz (qz.com)',
+    metaTitle: 'Quartz Highlights USImportData',
+    sortOrder: 1,
+  },
+  { slug: 'forbes', name: 'Forbes', title: 'Forbes', metaTitle: null, sortOrder: 2 },
+  {
+    slug: 'investopedia',
+    name: 'Investopedia',
+    title: 'Investopedia',
+    metaTitle: null,
+    sortOrder: 3,
+  },
+];
+
+// sample entries as DRAFTS, so nothing shows on the live site until you edit and publish them
+async function seedFeatured() {
+  for (const f of FEATURED) {
+    await db.featured.upsert({
+      where: { slug: f.slug },
+      update: {},
+      create: {
+        slug: f.slug,
+        name: f.name,
+        sortOrder: f.sortOrder,
+        status: 'draft',
+        texts: {
+          create: {
+            locale: 'en',
+            title: f.title,
+            summary: 'Sample summary. Replace it in the CMS.',
+            metaTitle: f.metaTitle,
+          },
+        },
+      },
+    });
+  }
 }
 
 async function main() {
   const email = env.ADMIN_EMAIL.toLowerCase();
   await seedSite(email);
+  await seedFeatured();
 
   const existing = await db.user.findUnique({ where: { email } });
 

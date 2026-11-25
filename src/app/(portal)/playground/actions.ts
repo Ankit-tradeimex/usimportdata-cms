@@ -3,7 +3,8 @@
 import { z } from 'zod';
 import { defineAction } from '@/lib/action';
 import { writeAudit } from '@/lib/audit';
-import { optionalText, requiredNumber, requiredText, richText } from '@/lib/fields';
+import { localeField, optionalText, requiredNumber, requiredText, richText } from '@/lib/fields';
+import { revalidatePublicSite } from '@/lib/revalidate';
 
 const partner = z.object({
   country: requiredText('Country', 60),
@@ -12,11 +13,11 @@ const partner = z.object({
 
 const schema = z.object({
   intent: z.enum(['save', 'publish']),
+  locale: localeField,
   heading: requiredText('Heading', 120),
   subheading: optionalText(200),
-  body: richText(20000),
-
   partners: z.array(partner).max(10).default([]),
+  body: richText(20000),
 });
 
 export const demoAction = defineAction(schema, async (input, user) => {
@@ -26,8 +27,15 @@ export const demoAction = defineAction(schema, async (input, user) => {
     userEmail: user.email,
     action: input.intent === 'publish' ? 'publish' : 'update',
     entity: 'playground',
-    location: 'Playground',
+    location: `Playground · ${input.locale.toUpperCase()}`,
     changes: input,
   });
-  return { message: input.intent === 'publish' ? 'Published (demo).' : 'Draft saved (demo).' };
+  if (input.intent !== 'publish') return { message: 'Draft saved (demo).' };
+
+  const refreshed = await revalidatePublicSite([`playground:${input.locale}`]);
+  return {
+    message: refreshed.ok
+      ? 'Published, and the live site was refreshed.'
+      : `Published, but the live site was not refreshed (${refreshed.error}). Press Publish again.`,
+  };
 });

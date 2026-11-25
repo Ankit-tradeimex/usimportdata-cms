@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import sanitizeHtml from 'sanitize-html';
+import { LOCALES } from '@/lib/locale';
 
 // required text: "Title is required", "Title can be at most 60 characters"
 export const requiredText = (label: string, max: number, min = 1) =>
@@ -89,3 +90,6 @@ export const richText = (max: number) =>
     },
     z.string().max(max, `Content is too long (at most ${max} characters)`).optional(),
   );
+
+// the language a form is saving, sent as a hidden field
+export const localeField = z.enum(LOCALES, { error: 'Choose a language' });

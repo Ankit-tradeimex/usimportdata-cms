@@ -13,17 +13,23 @@ const db = createClient(process.env.CLEANUP_DATABASE_URL || process.env.DATABASE
 async function main() {
   const logs = await db.auditLog.deleteMany({ where: { createdAt: { lt: daysAgo(AUDIT_DAYS) } } });
   const sessions = await db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
-  // content that has sat in the Trash too long (rows that were never deleted have deletedAt = null and are skipped)
   const faqs = await db.faq.deleteMany({ where: { deletedAt: { lt: daysAgo(TRASH_DAYS) } } });
   const sections = await db.section.deleteMany({
     where: { deletedAt: { lt: daysAgo(TRASH_DAYS) } },
   });
+  const featured = await db.featured.deleteMany({
+    where: { deletedAt: { lt: daysAgo(TRASH_DAYS) } },
+  });
+  const clients = await db.client.deleteMany({ where: { deletedAt: { lt: daysAgo(TRASH_DAYS) } } });
+  // media files are removed later, together with the stored files, when the Media module exists
 
   const result = {
     auditLogs: logs.count,
     sessions: sessions.count,
     faqs: faqs.count,
     sections: sections.count,
+    featured: featured.count,
+    clients: clients.count,
   };
 
   // the cleanup writes its own audit row, so you can see that it ran
