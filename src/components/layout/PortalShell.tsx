@@ -52,7 +52,10 @@ export default function PortalShell({ user, children }: Props) {
           </button>
         </div>
 
-        <nav aria-label="Portal" className="flex-1 space-y-6 overflow-y-auto px-3 pb-6 pt-2">
+        <nav
+          aria-label="Portal"
+          className="flex-1 space-y-6 overflow-y-auto px-3 pb-6 pt-2 no-scrollbar"
+        >
           {NAV.map((group, i) => (
             <div key={group.title ?? i}>
               {group.title && (

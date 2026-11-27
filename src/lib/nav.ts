@@ -13,7 +13,6 @@ import {
   LayoutDashboard,
   LayoutTemplate,
   ListTree,
-  Mail,
   Phone,
   Search,
   Settings,
@@ -44,7 +43,7 @@ export const NAV: NavGroup[] = [
   {
     title: 'Content',
     items: [
-      { label: 'FAQs', href: '/faqs', icon: CircleHelp },
+      { label: 'FAQs', href: '/faqs', icon: CircleHelp, ready: true },
       { label: 'Directories', href: '/directories', icon: FolderTree },
       { label: 'Data Page Text', href: '/data-text', icon: Type },
     ],
@@ -52,10 +51,10 @@ export const NAV: NavGroup[] = [
   {
     title: 'SEO & Site',
     items: [
-      { label: 'SEO', href: '/seo', icon: Globe },
+      { label: 'SEO', href: '/seo', icon: Globe, ready: true },
       { label: 'Redirects', href: '/redirects', icon: ArrowRightLeft },
-      { label: 'Navigation', href: '/navigation', icon: ListTree },
-      { label: 'Site Settings', href: '/settings', icon: Settings },
+      { label: 'Navigation', href: '/navigation', icon: ListTree, ready: true },
+      { label: 'Site Settings', href: '/settings', icon: Settings, ready: true },
     ],
   },
   {
@@ -65,7 +64,7 @@ export const NAV: NavGroup[] = [
   {
     title: 'System',
     items: [
-      { label: 'Media', href: '/media', icon: ImageIcon },
+      { label: 'Media', href: '/media', icon: ImageIcon, ready: true },
       { label: 'Activity', href: '/activity', icon: Activity },
       { label: 'Trash', href: '/trash', icon: Trash2 },
       { label: 'Users', href: '/users', icon: Users },

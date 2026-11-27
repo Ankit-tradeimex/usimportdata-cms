@@ -296,8 +296,8 @@ model Setting {
   blogUrl                String?  @db.VarChar(500)
   contactEmail           String   @db.VarChar(190)
   address                String?  @db.VarChar(500)
-  phone                  String?  @db.VarChar(60)
-  email                  String?  @db.VarChar(190)
+  emails                 Json?   
+  phones                 Json? 
   social                 Json?
   analyticsId            String?  @db.VarChar(60)
   updatedAt              DateTime @updatedAt
@@ -411,4 +411,13 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+model MediaFolder {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique @db.VarChar(60)
+  name      String   @db.VarChar(60)
+  createdAt DateTime @default(now())
+
+  @@map("media_folders")
 }

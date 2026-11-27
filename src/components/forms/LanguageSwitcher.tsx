@@ -14,7 +14,7 @@ export default function LanguageSwitcher({ basePath, current, translated }: Prop
       {LOCALES.map((l) => (
         <Link
           key={l}
-          href={`${basePath}?lang=${l}`}
+          href={`${basePath}${basePath.includes('?') ? '&' : '?'}lang=${l}`}
           aria-current={l === current ? 'true' : undefined}
           title={LOCALE_LABELS[l]}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase transition ${

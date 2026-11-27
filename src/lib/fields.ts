@@ -93,3 +93,34 @@ export const richText = (max: number) =>
 
 // the language a form is saving, sent as a hidden field
 export const localeField = z.enum(LOCALES, { error: 'Choose a language' });
+
+const emptyToUndefined = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
+
+export const requiredEmail = z
+  .string({ error: 'Email is required' })
+  .trim()
+  .pipe(z.email('Enter a valid email address'));
+export const optionalEmail = z.preprocess(
+  emptyToUndefined,
+  z.email('Enter a valid email address').optional(),
+);
+export const optionalHttpsUrl = z.preprocess(emptyToUndefined, httpsUrl.optional());
+
+// a database id sent back by the form. Empty means "this is a new item".
+export const optionalId = z.preprocess(
+  emptyToUndefined,
+  z.coerce.number().int().positive().optional(),
+);
+
+// like richText, but it must not be empty
+export const requiredRichText = (label: string, max: number) =>
+  z.preprocess(
+    (v) => {
+      if (typeof v !== 'string') return undefined;
+      const html = cleanHtml(v);
+      return html === '' || html === '<p></p>' ? undefined : html;
+    },
+    z
+      .string({ error: `${label} is required` })
+      .max(max, `${label} is too long (at most ${max} characters)`),
+  );

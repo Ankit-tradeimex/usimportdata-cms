@@ -2,6 +2,7 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { DEFAULT_FOLDERS } from '@/lib/media';
 
 const env = z
   .object({
@@ -145,6 +146,16 @@ async function main() {
   });
 
   console.log(`Created the first user: ${email}`);
+}
+
+async function seedFolders() {
+  for (const f of DEFAULT_FOLDERS) {
+    await db.mediaFolder.upsert({
+      where: { slug: f.value },
+      update: {},
+      create: { slug: f.value, name: f.label },
+    });
+  }
 }
 
 main()
