@@ -96,6 +96,7 @@ model Featured {
   deletedAt  DateTime?
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
+  publishedAt DateTime?
 
   logo  Media?         @relation("FeaturedLogo", fields: [logoId], references: [id], onDelete: SetNull)
   image Media?         @relation("FeaturedImage", fields: [imageId], references: [id], onDelete: SetNull)
@@ -162,6 +163,7 @@ model Page {
   status    ContentStatus @default(draft)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+  layout    Json?  // order and Show/Hide of the sections: [{ key, visible }]
 
   sections Section[]
 
@@ -234,6 +236,7 @@ model Seo {
   title         String        @default("") @db.VarChar(255)
   description   String        @default("") @db.VarChar(500)
   canonical     String?       @db.VarChar(500)
+  keywords      String?       @db.VarChar(500)
   noindex       Boolean       @default(false)
   ogTitle       String?       @db.VarChar(255)
   ogDescription String?       @db.VarChar(500)

@@ -3,23 +3,28 @@ import LanguageSwitcher from '@/components/forms/LanguageSwitcher';
 import { db } from '@/lib/db';
 import { LOCALES, LOCALE_LABELS, parseLocale, type Locale } from '@/lib/locale';
 import SeoForm, { type SeoValues } from './SeoForm';
+import { getPickerImages } from '@/lib/media-picker';
 
 const EMPTY: SeoValues = {
   title: '',
   description: '',
+  keywords: '',
   canonical: '',
   noindex: false,
   ogTitle: '',
   ogDescription: '',
+  ogImageId: '',
 };
 
 type Row = {
   title: string;
   description: string;
+  keywords: string | null;
   canonical: string | null;
   noindex: boolean;
   ogTitle: string | null;
   ogDescription: string | null;
+  ogImageId: number | null;
   draft: unknown;
 };
 
@@ -27,10 +32,12 @@ type Row = {
 const effective = (r: Row): SeoValues => ({
   title: r.title,
   description: r.description,
+  keywords: r.keywords ?? '',
   canonical: r.canonical ?? '',
   noindex: r.noindex,
   ogTitle: r.ogTitle ?? '',
   ogDescription: r.ogDescription ?? '',
+  ogImageId: r.ogImageId ? String(r.ogImageId) : '',
   ...(r.draft as Partial<SeoValues> | null),
 });
 
@@ -53,7 +60,7 @@ export default async function SeoPage({
       </p>
     );
 
-  const [rows, filledPaths, languagesOfPage, lastLog] = await Promise.all([
+  const [rows, filledPaths, languagesOfPage, lastLog, images] = await Promise.all([
     db.seo.findMany({ where: { path: current.path, locale: { in: [locale, 'en'] } } }),
     db.seo.findMany({ where: { locale }, select: { path: true } }),
     db.seo.findMany({ where: { path: current.path }, select: { locale: true } }),
@@ -61,6 +68,7 @@ export default async function SeoPage({
       where: { entity: 'seo', entityId: `${current.key}:${locale}` },
       orderBy: { createdAt: 'desc' },
     }),
+    getPickerImages(),
   ]);
 
   const own = rows.find((r) => r.locale === locale);
@@ -128,6 +136,7 @@ export default async function SeoPage({
           key={`${current.key}-${locale}`}
           locale={locale}
           pageKey={current.key}
+          images={images}
           languageSlot={
             <LanguageSwitcher
               basePath={`/seo?page=${current.key}`}

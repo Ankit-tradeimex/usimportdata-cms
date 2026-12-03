@@ -18,8 +18,10 @@ import {
   Settings,
   Trash2,
   Type,
+  Newspaper,
   Users,
   type LucideIcon,
+  Smile,
 } from 'lucide-react';
 
 export type NavItem = { label: string; href: string; icon: LucideIcon; ready?: boolean };
@@ -31,19 +33,22 @@ export const NAV: NavGroup[] = [
   {
     title: 'Pages',
     items: [
-      { label: 'Home Page', href: '/pages/home', icon: LayoutTemplate },
-      { label: 'About', href: '/pages/about', icon: Info },
-      { label: 'Clients', href: '/pages/clients', icon: Building2 },
-      { label: 'Contact', href: '/pages/contact', icon: Phone },
-      { label: 'Import Page', href: '/pages/import', icon: ArrowDownToLine },
-      { label: 'Export Page', href: '/pages/export', icon: ArrowUpFromLine },
-      { label: 'Search Live', href: '/pages/search-live', icon: Search },
+      { label: 'Home Page', href: '/pages/home', icon: LayoutTemplate, ready: true },
+      { label: 'About', href: '/pages/about', icon: Info, ready: true },
+      { label: 'Clients', href: '/pages/clients', icon: Building2, ready: true },
+      { label: 'Contact', href: '/pages/contact', icon: Phone, ready: true },
+      { label: 'Import Page', href: '/pages/import', icon: ArrowDownToLine, ready: true },
+      { label: 'Export Page', href: '/pages/export', icon: ArrowUpFromLine, ready: true },
+      { label: 'Search Live', href: '/pages/search-live', icon: Search, ready: true },
     ],
   },
   {
     title: 'Content',
     items: [
       { label: 'FAQs', href: '/faqs', icon: CircleHelp, ready: true },
+      { label: 'As Featured', href: '/featured', icon: Newspaper, ready: true },
+      { label: 'Happy Clients', href: '/clients', icon: Smile, ready: true },
+
       { label: 'Directories', href: '/directories', icon: FolderTree },
       { label: 'Data Page Text', href: '/data-text', icon: Type },
     ],

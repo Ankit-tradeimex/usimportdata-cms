@@ -20,6 +20,7 @@ type Props = {
   lastEdited?: { name: string; at: string } | null; // at = ISO date text
   canPublish?: boolean;
   hasDraft?: boolean;
+  submitLabel?: string;
   direct?: boolean;
 };
 
@@ -31,6 +32,7 @@ export default function EditorForm({
   lastEdited,
   canPublish = true,
   hasDraft,
+  submitLabel,
   direct,
 }: Props) {
   const [active, setActive] = useState(tabs[0].key);
@@ -153,7 +155,7 @@ export default function EditorForm({
                 className="flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-linear-to-r from-brand-red to-brand-navy px-5 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-70"
               >
                 {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                {pending ? 'Saving…' : direct ? 'Save and publish' : 'Publish'}
+                {pending ? 'Saving…' : direct ? (submitLabel ?? 'Save and publish') : 'Publish'}
               </button>
             )}
           </div>

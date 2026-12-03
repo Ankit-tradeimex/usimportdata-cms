@@ -14,11 +14,14 @@ import {
   optionalText,
   requiredEmail,
   requiredText,
+  optionalId,
 } from '@/lib/fields';
 import { LOCALES } from '@/lib/locale';
 import { revalidatePublicSite } from '@/lib/revalidate';
 import { SOCIAL_KEYS } from '@/lib/social';
 import { tags } from '@/lib/tags';
+import { checkMedia } from '@/lib/media-check';
+import { LOGO_RULES, SHARE_IMAGE_RULES } from '@/lib/media-rules';
 
 /* ---------- language texts: Save draft / Publish ---------- */
 const textsSchema = z.object({
@@ -114,6 +117,9 @@ const phoneNumber = z
   .regex(/^\+?[\d\s()-]{6,30}$/, 'Enter a valid phone number, for example +91 93196 46667');
 const generalSchema = z.object({
   contactEmail: requiredEmail,
+  logoLightId: optionalId,
+  logoDarkId: optionalId,
+  defaultOgImageId: optionalId,
   emails: z
     .array(z.object({ value: requiredEmail }))
     .max(5, 'At most 5 emails')
@@ -140,7 +146,21 @@ const generalSchema = z.object({
 });
 
 export const saveGeneralAction = defineAction(generalSchema, async (input, user) => {
+  const problems = {
+    logoLightId: await checkMedia(input.logoLightId, LOGO_RULES),
+    logoDarkId: await checkMedia(input.logoDarkId, LOGO_RULES),
+    defaultOgImageId: await checkMedia(input.defaultOgImageId, SHARE_IMAGE_RULES),
+  };
+  const fieldErrors = Object.fromEntries(Object.entries(problems).filter(([, v]) => v)) as Record<
+    string,
+    string
+  >;
+  if (Object.keys(fieldErrors).length > 0)
+    return { ok: false, message: 'Please fix the highlighted fields.', fieldErrors };
   const data = {
+    logoLightId: input.logoLightId ?? null,
+    logoDarkId: input.logoDarkId ?? null,
+    defaultOgImageId: input.defaultOgImageId ?? null,
     contactEmail: input.contactEmail.toLowerCase(),
     emails: input.emails.map((e) => e.value.toLowerCase()),
     phones: input.phones.map((p) => p.value),

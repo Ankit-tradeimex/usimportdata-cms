@@ -3,6 +3,8 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { DEFAULT_FOLDERS } from '@/lib/media';
+import { PAGE_DEFINITIONS, defaultValuesFor } from '../src/lib/page-definitions';
+import type { Prisma } from '@/generated/prisma/client';
 
 const env = z
   .object({
@@ -11,16 +13,15 @@ const env = z
     ADMIN_PASSWORD: z.string().min(10, 'ADMIN_PASSWORD must be at least 10 characters'),
   })
   .parse(process.env);
-
 const PAGES = [
   { key: 'home', path: '/' },
   { key: 'about', path: '/about' },
   { key: 'clients', path: '/clients' },
   { key: 'contact-us', path: '/contact-us' },
   { key: 'as-featured', path: '/as-featured' },
-  { key: 'import', path: '/us-import-data' }, // check this path against your site
-  { key: 'export', path: '/us-export-data' }, // check this path against your site
-  { key: 'search-live-data', path: '/search-live-data' }, // check this path against your site
+  { key: 'import', path: '/us-import-data' },
+  { key: 'export', path: '/us-export-data' },
+  { key: 'search-live-data', path: '/search-live-data' },
   { key: 'terms-of-use', path: '/terms-of-use' },
   { key: 'privacy-policy', path: '/privacy-policy' },
   { key: 'disclaimer', path: '/disclaimer' },
@@ -89,6 +90,39 @@ const FEATURED = [
   },
 ];
 
+async function seedFolders() {
+  for (const f of DEFAULT_FOLDERS) {
+    await db.mediaFolder.upsert({
+      where: { slug: f.value },
+      update: {},
+      create: { slug: f.value, name: f.label },
+    });
+  }
+}
+
+async function seedPageContent() {
+  for (const def of Object.values(PAGE_DEFINITIONS)) {
+    const page = await db.page.findUnique({ where: { key: def.key } });
+    if (!page) continue;
+    for (const [order, s] of def.sections.entries()) {
+      await db.section.upsert({
+        where: { pageId_key_locale: { pageId: page.id, key: s.key, locale: 'en' } },
+        update: {},
+        create: {
+          pageId: page.id,
+          key: s.key,
+          type: s.key,
+          order,
+          locale: 'en',
+          content: defaultValuesFor(s) as Prisma.InputJsonValue,
+          status: 'published',
+        },
+      });
+    }
+    await db.page.update({ where: { id: page.id }, data: { status: 'published' } });
+  }
+}
+
 // sample entries as DRAFTS, so nothing shows on the live site until you edit and publish them
 async function seedFeatured() {
   for (const f of FEATURED) {
@@ -116,6 +150,8 @@ async function seedFeatured() {
 async function main() {
   const email = env.ADMIN_EMAIL.toLowerCase();
   await seedSite(email);
+  await seedPageContent();
+
   await seedFeatured();
 
   const existing = await db.user.findUnique({ where: { email } });
@@ -146,16 +182,6 @@ async function main() {
   });
 
   console.log(`Created the first user: ${email}`);
-}
-
-async function seedFolders() {
-  for (const f of DEFAULT_FOLDERS) {
-    await db.mediaFolder.upsert({
-      where: { slug: f.value },
-      update: {},
-      create: { slug: f.value, name: f.label },
-    });
-  }
 }
 
 main()

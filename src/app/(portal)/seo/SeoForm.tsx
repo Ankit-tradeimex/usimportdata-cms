@@ -1,6 +1,8 @@
 'use client';
 
 import EditorForm from '@/components/forms/EditorForms';
+import MediaField from '@/components/forms/MediaField';
+import { SHARE_IMAGE_RULES, type PickerImage } from '@/lib/media-rules';
 import { SwitchField, TextAreaField, TextField } from '@/components/forms/Fields';
 import type { Locale } from '@/lib/locale';
 import { saveSeoAction } from './action';
@@ -8,8 +10,10 @@ import { saveSeoAction } from './action';
 export type SeoValues = {
   title: string;
   description: string;
+  keywords: string;
   canonical: string;
   noindex: boolean;
+  ogImageId: string;
   ogTitle: string;
   ogDescription: string;
 };
@@ -19,6 +23,7 @@ type Props = {
   pageKey: string;
   languageSlot: React.ReactNode;
   values: SeoValues;
+  images: PickerImage[];
   status: 'draft' | 'published';
   hasDraft: boolean;
   lastEdited: { name: string; at: string } | null;
@@ -29,6 +34,7 @@ export default function SeoForm({
   pageKey,
   languageSlot,
   values,
+  images,
   status,
   hasDraft,
   lastEdited,
@@ -44,7 +50,7 @@ export default function SeoForm({
         {
           key: 'search',
           label: 'Search results',
-          names: ['title', 'description', 'canonical', 'noindex'],
+          names: ['title', 'description', 'keywords', 'canonical', 'noindex'],
           content: (
             <>
               <input type="hidden" name="locale" value={locale} />
@@ -66,6 +72,14 @@ export default function SeoForm({
                 hint="The text under the link. About 150 to 160 characters is best."
                 defaultValue={values.description}
               />
+              <TextAreaField
+                name="keywords"
+                label="Meta keywords"
+                rows={2}
+                maxLength={500}
+                hint="Optional. Separate the keywords with commas, for example: us import data, hs code, bill of lading."
+                defaultValue={values.keywords}
+              />
               <TextField
                 name="canonical"
                 label="Canonical address"
@@ -86,7 +100,7 @@ export default function SeoForm({
         {
           key: 'social',
           label: 'Social sharing',
-          names: ['ogTitle', 'ogDescription'],
+          names: ['ogTitle', 'ogDescription', 'ogImageId'],
           content: (
             <>
               <TextField
@@ -104,9 +118,14 @@ export default function SeoForm({
                 hint="Empty uses the meta description."
                 defaultValue={values.ogDescription}
               />
-              <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                The share image comes with the Media library. Until then the default image is used.
-              </p>
+              <MediaField
+                name="ogImageId"
+                label="Share image"
+                hint="Shown when the page is shared. 1200 × 630 pixels works best. JPG, PNG or WebP."
+                images={images}
+                rules={SHARE_IMAGE_RULES}
+                defaultValue={values.ogImageId}
+              />
             </>
           ),
         },

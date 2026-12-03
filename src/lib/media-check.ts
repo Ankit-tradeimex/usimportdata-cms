@@ -11,3 +11,4 @@ export async function checkMedia(
   if (!media) return 'That image no longer exists';
   return mediaProblem(media, rules);
 }
+

@@ -5,6 +5,8 @@ import ListField from '@/components/forms/ListFields';
 import { SelectField, SwitchField, TextAreaField, TextField } from '@/components/forms/Fields';
 import { SOCIAL_KEYS, SOCIAL_LABELS } from '@/lib/social';
 import { saveGeneralAction } from './action';
+import MediaField from '@/components/forms/MediaField';
+import { LOGO_RULES, SHARE_IMAGE_RULES, type PickerImage } from '@/lib/media-rules';
 
 type Social = { platform: string; url: string; active: boolean };
 type Item = { value: string };
@@ -19,14 +21,50 @@ export type GeneralValues = {
   blogUrl: string;
   analyticsId: string;
   social: Social[];
+  logoLightId: string;
+  logoDarkId: string;
+  defaultOgImageId: string;
 };
 
 const platformOptions = SOCIAL_KEYS.map((k) => ({ value: k, label: SOCIAL_LABELS[k] }));
 const heading = 'text-sm font-semibold uppercase tracking-wide text-slate-500';
 
-export default function GeneralForm({ values }: { values: GeneralValues }) {
+export default function GeneralForm({
+  values,
+  images,
+}: {
+  values: GeneralValues;
+  images: PickerImage[];
+}) {
   return (
     <Form action={saveGeneralAction} submitLabel="Save and publish" className="space-y-8">
+      <section className="space-y-5">
+        <h3 className={heading}>Branding</h3>
+        <MediaField
+          name="logoLightId"
+          label="Logo (for light backgrounds)"
+          hint="SVG, PNG, WebP or JPG, at least 320 px wide, up to 300 KB. It sits on a white tile, so don't use white or very light logos."
+          images={images}
+          rules={LOGO_RULES}
+          defaultValue={values.logoLightId}
+        />
+        <MediaField
+          name="logoDarkId"
+          label="Logo (for dark backgrounds)"
+          hint="SVG, PNG or WebP."
+          images={images}
+          rules={LOGO_RULES}
+          defaultValue={values.logoDarkId}
+        />
+        <MediaField
+          name="defaultOgImageId"
+          label="Default share image"
+          hint="Used when a page has no share image of its own. 1200 × 630 pixels. JPG, PNG or WebP."
+          images={images}
+          rules={SHARE_IMAGE_RULES}
+          defaultValue={values.defaultOgImageId}
+        />
+      </section>
       <section className="space-y-5">
         <h3 className={heading}>Contact</h3>
         <TextField

@@ -4,6 +4,7 @@ import { LOCALES, LOCALE_LABELS, parseLocale, type Locale } from '@/lib/locale';
 import type { SocialLink } from '@/lib/social';
 import GeneralForm from './GeneralForm';
 import TextsForm, { type TextValues } from './TextsForm';
+import { getPickerImages } from '@/lib/media-picker';
 
 const EMPTY: TextValues = {
   siteName: '',
@@ -35,13 +36,14 @@ export default async function SettingsPage({
 }) {
   const locale = parseLocale((await searchParams).lang);
 
-  const [setting, rows, lastLog] = await Promise.all([
+  const [setting, rows, lastLog, images] = await Promise.all([
     db.setting.findUnique({ where: { id: 1 } }),
     db.settingText.findMany(),
     db.auditLog.findFirst({
       where: { entity: 'setting_text', entityId: locale },
       orderBy: { createdAt: 'desc' },
     }),
+    getPickerImages(),
   ]);
 
   if (!setting)
@@ -119,7 +121,11 @@ export default async function SettingsPage({
         </p>
 
         <GeneralForm
+          images={images}
           values={{
+            logoLightId: setting.logoLightId ? String(setting.logoLightId) : '',
+            logoDarkId: setting.logoDarkId ? String(setting.logoDarkId) : '',
+            defaultOgImageId: setting.defaultOgImageId ? String(setting.defaultOgImageId) : '',
             contactEmail: setting.contactEmail,
             emails: toItems(setting.emails),
             phones: toItems(setting.phones),

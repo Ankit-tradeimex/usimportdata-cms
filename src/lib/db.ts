@@ -10,7 +10,7 @@ export function createClient(connectionUrl: string = process.env.DATABASE_URL!) 
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password), // so a password with @ : / # still works
     database: url.pathname.slice(1),
-    connectionLimit: 5,
+    connectionLimit: 5, 
   });
   return new PrismaClient({ adapter });
 }
