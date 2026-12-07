@@ -2,10 +2,28 @@
 // and the current English wording (used by the seed and as a fallback).
 // This file has no imports on purpose, so prisma/seed.ts can import it too.
 
+import { COUNTRY_OPTIONS } from './countries';
+
 export type Option = { value: string; label: string };
 
 export type FieldDef =
-  | { type: 'text' | 'textarea' | 'link' | 'number'; name: string; label: string; max?: number; rows?: number; hint?: string; required?: boolean }
+  | {
+      type: 'text' | 'textarea' | 'link' | 'number';
+      name: string;
+      label: string;
+      max?: number;
+      rows?: number;
+      hint?: string;
+      required?: boolean;
+    }
+  | {
+      type: 'richtext';
+      name: string;
+      label: string;
+      max?: number;
+      hint?: string;
+      required?: boolean;
+    } // edited in the text editor, stored as clean HTML
   | { type: 'image'; name: string; label: string; hint?: string }
   | { type: 'select'; name: string; label: string; options: Option[]; hint?: string }
   | {
@@ -36,20 +54,68 @@ export type PageDef = {
 };
 
 /* ---------- small helpers to keep the definitions short ---------- */
-const text = (name: string, label: string, o: { max?: number; hint?: string; required?: boolean } = {}): FieldDef => ({ type: 'text', name, label, max: 120, ...o });
-const area = (name: string, label: string, o: { max?: number; rows?: number; hint?: string } = {}): FieldDef => ({ type: 'textarea', name, label, max: 600, rows: 4, ...o });
-const link = (name: string, label: string): FieldDef => ({ type: 'link', name, label, hint: 'Use /page, #section or https://…' });
-const number = (name: string, label: string, hint?: string): FieldDef => ({ type: 'number', name, label, max: 10, hint });
-const image = (name: string, label: string, hint?: string): FieldDef => ({ type: 'image', name, label, hint });
+const text = (
+  name: string,
+  label: string,
+  o: { max?: number; hint?: string; required?: boolean } = {},
+): FieldDef => ({ type: 'text', name, label, max: 120, ...o });
+// every long text is edited in the text editor. The old plain-text length is the size guide: HTML needs more room.
+const area = (
+  name: string,
+  label: string,
+  o: { max?: number; rows?: number; hint?: string } = {},
+): FieldDef => ({
+  type: 'richtext',
+  name,
+  label,
+  max: (o.max ?? 600) * 6,
+  hint: o.hint,
+});
+const link = (name: string, label: string, o: { required?: boolean } = {}): FieldDef => ({
+  type: 'link',
+  name,
+  label,
+  hint: 'Use /page, #section or https://…',
+  ...o,
+});
+const number = (name: string, label: string, hint?: string): FieldDef => ({
+  type: 'number',
+  name,
+  label,
+  max: 10,
+  hint,
+});
+const image = (name: string, label: string, hint?: string): FieldDef => ({
+  type: 'image',
+  name,
+  label,
+  hint,
+});
 const badge = (): FieldDef => text('badge', 'Small label above the heading', { max: 80 });
 const heading = (): FieldDef[] => [
   text('heading', 'Heading', { max: 100, required: true }),
-  text('highlight', 'Highlighted part of the heading', { max: 100, hint: 'Shown in colour after the heading. Optional.' }),
+  text('highlight', 'Highlighted part of the heading', {
+    max: 100,
+    hint: 'Shown in colour after the heading. Optional.',
+  }),
 ];
 
 export const ICON_OPTIONS: Option[] = [
-  'TrendingUp', 'Globe2', 'BarChart3', 'Target', 'Ship', 'Plane', 'FileText', 'Search',
-  'Container', 'Anchor', 'CheckCircle2', 'ArrowUpRight', 'CalendarCheck', 'Activity', 'Boxes',
+  'TrendingUp',
+  'Globe2',
+  'BarChart3',
+  'Target',
+  'Ship',
+  'Plane',
+  'FileText',
+  'Search',
+  'Container',
+  'Anchor',
+  'CheckCircle2',
+  'ArrowUpRight',
+  'CalendarCheck',
+  'Activity',
+  'Boxes',
 ].map((v) => ({ value: v, label: v.replace(/([a-z])([A-Z0-9])/g, '$1 $2') }));
 
 /* ================================ HOME ================================ */
@@ -61,12 +127,22 @@ const HOME: PageDef = {
     {
       key: 'hero',
       label: 'Hero',
-      description: 'The top of the home page: heading, globe text, the numbers strip and the text below it.',
+      description:
+        'The top of the home page: heading, globe text, the numbers strip and the text below it.',
       fields: [
         badge(),
         text('headingLine1', 'Heading, line 1', { max: 60, required: true }),
         text('headingLine2', 'Heading, line 2', { max: 60, required: true }),
-        { type: 'list', name: 'words', label: 'Rotating words', hint: 'Typed one after another under the heading.', itemLabel: 'Word', min: 1, max: 8, fields: [text('text', 'Words', { max: 40, required: true })] },
+        {
+          type: 'list',
+          name: 'words',
+          label: 'Rotating words',
+          hint: 'Typed one after another under the heading.',
+          itemLabel: 'Word',
+          min: 1,
+          max: 8,
+          fields: [text('text', 'Words', { max: 40, required: true })],
+        },
         area('intro', 'Paragraph under the heading', { max: 500 }),
         text('button1Label', 'Button 1 text', { max: 40 }),
         link('button1Link', 'Button 1 link'),
@@ -74,34 +150,90 @@ const HOME: PageDef = {
         link('button2Link', 'Button 2 link'),
         text('legendExports', 'Globe legend: exports', { max: 60 }),
         text('legendImports', 'Globe legend: imports', { max: 60 }),
-        { type: 'list', name: 'stats', label: 'Numbers strip', hint: 'Four dark boxes under the ticker.', itemLabel: 'Number', max: 4, fixed: true, fields: [number('value', 'Number'), text('suffix', 'After the number', { max: 6, hint: 'For example + or k+' }), text('label', 'Label', { max: 60 })] },
-        { type: 'list', name: 'aboutParagraphs', label: 'Text below the numbers', itemLabel: 'Paragraph', min: 1, max: 6, fields: [area('text', 'Paragraph', { max: 900, rows: 5 })] },
-        image('image', 'Picture next to that text', 'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.'),
+        {
+          type: 'list',
+          name: 'ticker',
+          label: 'Market ticker',
+          itemLabel: 'Item',
+          min: 0,
+          max: 8,
+          hint: 'The strip of market values under the heading. Update the values by hand. Remove all items to hide the strip.',
+          fields: [
+            text('name', 'Name', { max: 30, required: true }),
+            text('value', 'Value', { max: 20, required: true }),
+            text('change', 'Change', { max: 12, hint: 'For example +1.33% or -3.21%' }),
+            {
+              type: 'select',
+              name: 'direction',
+              label: 'Direction',
+              options: [
+                { value: 'up', label: 'Up (green arrow)' },
+                { value: 'down', label: 'Down (red arrow)' },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'list',
+          name: 'stats',
+          label: 'Numbers strip',
+          hint: 'Four dark boxes under the ticker.',
+          itemLabel: 'Number',
+          max: 4,
+          fixed: true,
+          fields: [
+            number('value', 'Number'),
+            text('suffix', 'After the number', { max: 6, hint: 'For example + or k+' }),
+            text('label', 'Label', { max: 60 }),
+          ],
+        },
+        area('aboutText', 'Text below the numbers', {
+          max: 2500,
+          hint: 'Write as many paragraphs as you need. You can add links and tables.',
+        }),
+        image(
+          'image',
+          'Picture next to that text',
+          'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.',
+        ),
         text('imageAlt', 'Picture description', { max: 120 }),
       ],
       defaults: {
         badge: 'Explore the Latest U.S. Trade Trends with US-Importdata',
         headingLine1: 'The Best U.S.',
         headingLine2: 'Import-Export',
-        words: [{ text: 'Trade Data Provider.' }, { text: 'Data Platform.' }, { text: 'Intelligence Partner.' }, { text: 'Research Platform.' }],
-        intro: 'As an exclusive product of TradeImeX, USImportdata is a trusted source for US import-export trade data that provides you with complete insights into the US trade activities with its frequently updated US Import-Export database.',
+        words: [
+          { text: 'Trade Data Provider.' },
+          { text: 'Data Platform.' },
+          { text: 'Intelligence Partner.' },
+          { text: 'Research Platform.' },
+        ],
+        intro:
+          'As an exclusive product of TradeImeX, USImportdata is a trusted source for US import-export trade data that provides you with complete insights into the US trade activities with its frequently updated US Import-Export database.',
         button1Label: 'Request A Quote',
         button1Link: '/contact-us',
         button2Label: 'View Sample Data',
         button2Link: '/data-sample',
         legendExports: 'Exports from the U.S.',
         legendImports: 'Imports into the U.S.',
+        ticker: [
+          { name: 'S&P 500', value: '5,386.19', change: '+1.33%', direction: 'up' },
+          { name: 'NASDAQ 100', value: '18,432.72', change: '+1.87%', direction: 'up' },
+          { name: 'DOW JONES', value: '39,512.84', change: '+0.88%', direction: 'up' },
+          { name: 'VIX', value: '12.84', change: '-3.21%', direction: 'down' },
+          { name: 'GOLD', value: '2,389.64', change: '+0.65%', direction: 'up' },
+          { name: 'OIL (WTI)', value: '81.47', change: '+1.26%', direction: 'up' },
+        ],
         stats: [
           { value: '8', suffix: '+', label: 'Years Of Experience' },
           { value: '10', suffix: 'k+', label: 'Clients' },
           { value: '100', suffix: '+', label: 'Countries Covered' },
           { value: '1', suffix: 'B+', label: 'Reports Delivered' },
         ],
-        aboutParagraphs: [
-          { text: 'Our detailed US import data and US export reports contain all import and export records and trade statistics of the USA. Our US Bill of Lading records for import data of the USA and trade data of USA cover all the major trade data fields such as product description, HS code, date of shipment, US exporter/importer details, quantity, port, and more. Access US port data and live US maritime data for goods trade via sea route with our exclusive B/L trade reports for the US.' },
-          { text: 'Being a leading US import-export data provider and a trusted source of US trade statistics, USImportdata helps you to find profitable buyers and suppliers in the USA according to your product needs with our US importers data and US exporters data. Our live US shipment data and import-export data help you target the US market, access our filtered records, and detailed US import-export data by country, HS code, company, product, and port.' },
-          { text: 'We empower businesses to optimize their trade strategies with our US import data and US export statistics by helping to find verified company suppliers & buyers in the US and understand their competitor company’s import-export activities.' },
-        ],
+        aboutText:
+          'Our detailed US import data and US export reports contain all import and export records and trade statistics of the USA. Our US Bill of Lading records for import data of the USA and trade data of USA cover all the major trade data fields such as product description, HS code, date of shipment, US exporter/importer details, quantity, port, and more. Access US port data and live US maritime data for goods trade via sea route with our exclusive B/L trade reports for the US.\n\n' +
+          'Being a leading US import-export data provider and a trusted source of US trade statistics, USImportdata helps you to find profitable buyers and suppliers in the USA according to your product needs with our US importers data and US exporters data. Our live US shipment data and import-export data help you target the US market, access our filtered records, and detailed US import-export data by country, HS code, company, product, and port.\n\n' +
+          'We empower businesses to optimize their trade strategies with our US import data and US export statistics by helping to find verified company suppliers & buyers in the US and understand their competitor company’s import-export activities.',
         image: '',
         imageAlt: 'Interactive Navigation',
       },
@@ -110,7 +242,10 @@ const HOME: PageDef = {
       key: 'search',
       label: 'Search',
       description: 'The two buttons that switch between the AI search and the live data search.',
-      fields: [text('aiLabel', 'AI search button', { max: 40 }), text('liveLabel', 'Live data search button', { max: 40 })],
+      fields: [
+        text('aiLabel', 'AI search button', { max: 40 }),
+        text('liveLabel', 'Live data search button', { max: 40 }),
+      ],
       defaults: { aiLabel: 'AI Search', liveLabel: 'Search Live Data' },
     },
     {
@@ -119,10 +254,30 @@ const HOME: PageDef = {
       fields: [
         badge(),
         ...heading(),
-        { type: 'list', name: 'filters', label: 'Filter chips', itemLabel: 'Chip', min: 1, max: 8, fields: [text('text', 'Text', { max: 30, required: true })] },
+        {
+          type: 'list',
+          name: 'filters',
+          label: 'Filter chips',
+          itemLabel: 'Chip',
+          min: 1,
+          max: 8,
+          fields: [text('text', 'Text', { max: 30, required: true })],
+        },
         area('paragraph1', 'First paragraph', { max: 500 }),
         area('paragraph2', 'Second paragraph', { max: 500 }),
-        { type: 'list', name: 'cards', label: 'Cards', hint: 'Each card has its own picture, so the number of cards is fixed.', itemLabel: 'Card', max: 4, fixed: true, fields: [text('title', 'Title', { max: 60, required: true }), area('text', 'Text', { max: 300, rows: 3 })] },
+        {
+          type: 'list',
+          name: 'cards',
+          label: 'Cards',
+          hint: 'Each card has its own picture, so the number of cards is fixed.',
+          itemLabel: 'Card',
+          max: 4,
+          fixed: true,
+          fields: [
+            text('title', 'Title', { max: 60, required: true }),
+            area('text', 'Text', { max: 300, rows: 3 }),
+          ],
+        },
         text('buttonLabel', 'Button text', { max: 40 }),
         link('buttonLink', 'Button link'),
       ],
@@ -130,14 +285,34 @@ const HOME: PageDef = {
         badge: 'Why Choose Us',
         heading: 'Access US Import-Export Data By',
         highlight: 'Country, HS Code, Company, Port, and Products',
-        filters: [{ text: 'Country' }, { text: 'HS Code' }, { text: 'Company' }, { text: 'Port' }, { text: 'Product' }],
-        paragraph1: 'Discover answers to your questions about US import and export data. Our live search comes with advanced filters for HS code, company, country, port and product, so you can stay informed and access US maritime shipment data without hassle.',
-        paragraph2: 'Our importers-exporters database helps you find top US buyers and suppliers with ease. Search US buyers data and US suppliers data to get a list of the top importers and exporters for your product, and enjoy the benefits below.',
+        filters: [
+          { text: 'Country' },
+          { text: 'HS Code' },
+          { text: 'Company' },
+          { text: 'Port' },
+          { text: 'Product' },
+        ],
+        paragraph1:
+          'Discover answers to your questions about US import and export data. Our live search comes with advanced filters for HS code, company, country, port and product, so you can stay informed and access US maritime shipment data without hassle.',
+        paragraph2:
+          'Our importers-exporters database helps you find top US buyers and suppliers with ease. Search US buyers data and US suppliers data to get a list of the top importers and exporters for your product, and enjoy the benefits below.',
         cards: [
-          { title: 'Simultaneous US Trade Insights', text: 'See US import and US export data side by side. Live search gives you insights across both directions of trade in a single view.' },
-          { title: 'Improved Decision-Making', text: 'Live import-export search and customized reports by company help your team make faster, better-informed decisions.' },
-          { title: 'Enhanced Market Intelligence', text: 'Connect with new importers and exporters in the USA. Find high-paying buyers or quality suppliers from our verified data.' },
-          { title: 'Increased Transparency', text: 'Transparency matters in global trade. Live search gives your business clear visibility into US shipment data.' },
+          {
+            title: 'Simultaneous US Trade Insights',
+            text: 'See US import and US export data side by side. Live search gives you insights across both directions of trade in a single view.',
+          },
+          {
+            title: 'Improved Decision-Making',
+            text: 'Live import-export search and customized reports by company help your team make faster, better-informed decisions.',
+          },
+          {
+            title: 'Enhanced Market Intelligence',
+            text: 'Connect with new importers and exporters in the USA. Find high-paying buyers or quality suppliers from our verified data.',
+          },
+          {
+            title: 'Increased Transparency',
+            text: 'Transparency matters in global trade. Live search gives your business clear visibility into US shipment data.',
+          },
         ],
         buttonLabel: 'Explore Live Trade Data',
         buttonLink: '#search',
@@ -149,8 +324,24 @@ const HOME: PageDef = {
       fields: [
         badge(),
         ...heading(),
-        { type: 'list', name: 'steps', label: 'Steps', hint: 'Each step has its own icon, so the number of steps is fixed.', itemLabel: 'Step', max: 4, fixed: true, fields: [text('title', 'Title', { max: 90, required: true }), area('text', 'Text', { max: 400, rows: 4 })] },
-        image('image', 'Picture', 'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.'),
+        {
+          type: 'list',
+          name: 'steps',
+          label: 'Steps',
+          hint: 'Each step has its own icon, so the number of steps is fixed.',
+          itemLabel: 'Step',
+          max: 4,
+          fixed: true,
+          fields: [
+            text('title', 'Title', { max: 90, required: true }),
+            area('text', 'Text', { max: 400, rows: 4 }),
+          ],
+        },
+        image(
+          'image',
+          'Picture',
+          'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.',
+        ),
         text('imageAlt', 'Picture description', { max: 120 }),
       ],
       defaults: {
@@ -158,10 +349,22 @@ const HOME: PageDef = {
         heading: 'USImportData Live Search: Key Features of the',
         highlight: 'Live US Import-Export Database',
         steps: [
-          { title: 'Comprehensive US Bill of Lading Data Coverage', text: 'Access detailed US trade records with up-to-date USA import-export bill of lading data. Get live insights on US maritime trade, connect with new buyers and suppliers, and filter the US importers-exporters database to build your own list of buyers and suppliers.' },
-          { title: 'Quick Updates on US Import-Export Trade Activities', text: 'Stay informed of the latest US trade activity as it happens. Get quick updates on US trade statistics for a better, faster experience.' },
-          { title: 'Customized USA Trade Data with Advanced Filters', text: 'Use filtered live search on US export and import data by company, HS code, country, port and product. These advanced filters fit your specific requirements for US trade activities.' },
-          { title: 'Affordable Pricing', text: 'Avail our US trade data services at affordable prices. We provide quality data at a reasonable price.' },
+          {
+            title: 'Comprehensive US Bill of Lading Data Coverage',
+            text: 'Access detailed US trade records with up-to-date USA import-export bill of lading data. Get live insights on US maritime trade, connect with new buyers and suppliers, and filter the US importers-exporters database to build your own list of buyers and suppliers.',
+          },
+          {
+            title: 'Quick Updates on US Import-Export Trade Activities',
+            text: 'Stay informed of the latest US trade activity as it happens. Get quick updates on US trade statistics for a better, faster experience.',
+          },
+          {
+            title: 'Customized USA Trade Data with Advanced Filters',
+            text: 'Use filtered live search on US export and import data by company, HS code, country, port and product. These advanced filters fit your specific requirements for US trade activities.',
+          },
+          {
+            title: 'Affordable Pricing',
+            text: 'Avail our US trade data services at affordable prices. We provide quality data at a reasonable price.',
+          },
         ],
         image: '',
         imageAlt: 'Global Shipping',
@@ -171,12 +374,28 @@ const HOME: PageDef = {
       key: 'trade_statistics',
       label: 'Trade Statistics',
       fields: [
-        image('image', 'Picture', 'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.'),
+        image(
+          'image',
+          'Picture',
+          'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.',
+        ),
         text('imageAlt', 'Picture description', { max: 120 }),
         badge(),
         ...heading(),
         area('paragraph', 'Paragraph', { max: 400, rows: 3 }),
-        { type: 'list', name: 'benefits', label: 'Benefit cards', itemLabel: 'Card', min: 2, max: 8, fields: [{ type: 'select', name: 'icon', label: 'Icon', options: ICON_OPTIONS }, text('title', 'Title', { max: 60, required: true }), area('description', 'Text', { max: 250, rows: 3 })] },
+        {
+          type: 'list',
+          name: 'benefits',
+          label: 'Benefit cards',
+          itemLabel: 'Card',
+          min: 2,
+          max: 8,
+          fields: [
+            { type: 'select', name: 'icon', label: 'Icon', options: ICON_OPTIONS },
+            text('title', 'Title', { max: 60, required: true }),
+            area('description', 'Text', { max: 250, rows: 3 }),
+          ],
+        },
       ],
       defaults: {
         image: '',
@@ -184,12 +403,33 @@ const HOME: PageDef = {
         badge: 'Your Gateway to Comprehensive US Trade Data',
         heading: 'Exclusive US',
         highlight: 'Trade Statistics',
-        paragraph: 'We at USImportdata provide exclusive statistics that are included in the US trade records. These statistics cover exclusive information related to US trade activities.',
+        paragraph:
+          'We at USImportdata provide exclusive statistics that are included in the US trade records. These statistics cover exclusive information related to US trade activities.',
         benefits: [
-          { icon: 'TrendingUp', title: 'Discover New Opportunities', description: 'Identify potential buyers, suppliers, and high-growth markets using reliable US trade data.' },
-          { icon: 'Globe2', title: 'Expand Into Global Markets', description: 'Explore international trade connections and discover new opportunities for business growth.' },
-          { icon: 'BarChart3', title: 'Make Data-Driven Decisions', description: 'Analyze shipment trends, trade volumes, and market activity to build smarter strategies.' },
-          { icon: 'Target', title: 'Reach the Right Customers', description: 'Find relevant importers and exporters to make your marketing and sales efforts more effective.' },
+          {
+            icon: 'TrendingUp',
+            title: 'Discover New Opportunities',
+            description:
+              'Identify potential buyers, suppliers, and high-growth markets using reliable US trade data.',
+          },
+          {
+            icon: 'Globe2',
+            title: 'Expand Into Global Markets',
+            description:
+              'Explore international trade connections and discover new opportunities for business growth.',
+          },
+          {
+            icon: 'BarChart3',
+            title: 'Make Data-Driven Decisions',
+            description:
+              'Analyze shipment trends, trade volumes, and market activity to build smarter strategies.',
+          },
+          {
+            icon: 'Target',
+            title: 'Reach the Right Customers',
+            description:
+              'Find relevant importers and exporters to make your marketing and sales efforts more effective.',
+          },
         ],
       },
     },
@@ -200,30 +440,94 @@ const HOME: PageDef = {
         badge(),
         ...heading(),
         area('paragraph', 'Paragraph', { max: 400, rows: 3 }),
-        { type: 'list', name: 'cards', label: 'Cards', itemLabel: 'Card', min: 2, max: 8, fields: [{ type: 'select', name: 'icon', label: 'Icon', options: ICON_OPTIONS }, text('tag', 'Small tag', { max: 24 }), text('title', 'Title', { max: 70, required: true }), area('text', 'Text', { max: 250, rows: 3 })] },
+        {
+          type: 'list',
+          name: 'cards',
+          label: 'Cards',
+          itemLabel: 'Card',
+          min: 2,
+          max: 8,
+          fields: [
+            { type: 'select', name: 'icon', label: 'Icon', options: ICON_OPTIONS },
+            text('tag', 'Small tag', { max: 24 }),
+            text('title', 'Title', { max: 70, required: true }),
+            area('text', 'Text', { max: 250, rows: 3 }),
+          ],
+        },
       ],
       defaults: {
         badge: 'Bill of Lading Data',
         heading: 'Explore great possibilities in US trade with',
         highlight: 'US Bill of Lading Data',
-        paragraph: 'Discover how our platform helps businesses acquire US shipment data, with exclusive US import-export data reports under our B/L data.',
+        paragraph:
+          'Discover how our platform helps businesses acquire US shipment data, with exclusive US import-export data reports under our B/L data.',
         cards: [
-          { icon: 'CalendarCheck', tag: 'Fresh data', title: 'Up-to-date information', text: 'Access the latest data on US imports and exports to stay ahead of the competition.' },
-          { icon: 'Activity', tag: 'Insights', title: 'Market analysis', text: 'Gain insights into US market trends and consumer behavior to make informed business decisions.' },
-          { icon: 'TrendingUp', tag: 'Trends', title: 'Access Latest US Trade Trends', text: 'Get access to the latest import-export trade trends in the US market and adjust your strategies accordingly.' },
-          { icon: 'Boxes', tag: 'Suppliers', title: 'Improve supply chain management', text: 'Optimize your supply chain by identifying key US suppliers and trade partners.' },
+          {
+            icon: 'CalendarCheck',
+            tag: 'Fresh data',
+            title: 'Up-to-date information',
+            text: 'Access the latest data on US imports and exports to stay ahead of the competition.',
+          },
+          {
+            icon: 'Activity',
+            tag: 'Insights',
+            title: 'Market analysis',
+            text: 'Gain insights into US market trends and consumer behavior to make informed business decisions.',
+          },
+          {
+            icon: 'TrendingUp',
+            tag: 'Trends',
+            title: 'Access Latest US Trade Trends',
+            text: 'Get access to the latest import-export trade trends in the US market and adjust your strategies accordingly.',
+          },
+          {
+            icon: 'Boxes',
+            tag: 'Suppliers',
+            title: 'Improve supply chain management',
+            text: 'Optimize your supply chain by identifying key US suppliers and trade partners.',
+          },
         ],
       },
     },
     {
       key: 'countries',
       label: 'Countries',
-      description: 'The country cards come from the data directory. Only the words around them are edited here.',
+      description:
+        'The country cards on the home page: choose the countries, their names and where each card goes. The flag follows the country you choose.',
       fields: [
         badge(),
         ...heading(),
         area('paragraph', 'Paragraph', { max: 300, rows: 3 }),
+        {
+          type: 'list',
+          name: 'items',
+          label: 'Country cards',
+          hint: 'Drag to reorder. The home page shows them in this order.',
+          itemLabel: 'Country',
+          min: 0,
+          max: 24,
+          fields: [
+            {
+              type: 'select',
+              name: 'code',
+              label: 'Country (the flag follows it)',
+              options: COUNTRY_OPTIONS,
+            },
+            text('name', 'Name shown on the card', { max: 60, required: true }),
+            link('link', 'Card link', { required: true }),
+            {
+              type: 'select',
+              name: 'target',
+              label: 'Open the card link in',
+              options: [
+                { value: 'same', label: 'Same tab' },
+                { value: 'new', label: 'New tab' },
+              ],
+            },
+          ],
+        },
         text('buttonLabel', 'Button text', { max: 40 }),
+        link('buttonLink', 'Button link'),
         text('cardSubtitle', 'Text under each country name', { max: 50 }),
         text('cardAction', 'Text shown when pointing at a card', { max: 20 }),
       ],
@@ -231,8 +535,29 @@ const HOME: PageDef = {
         badge: 'Global Coverage',
         heading: 'Browse more',
         highlight: 'countries',
-        paragraph: 'Explore US trade data by partner country and see who is buying from and selling to the United States.',
+        paragraph:
+          'Explore US trade data by partner country and see who is buying from and selling to the United States.',
+        items: [
+          { code: 'CN', name: 'China', link: '/country/china', target: 'same' },
+          { code: 'IN', name: 'India', link: '/country/india', target: 'same' },
+          { code: 'VN', name: 'Vietnam', link: '/country/vietnam', target: 'same' },
+          { code: 'MX', name: 'Mexico', link: '/country/mexico', target: 'same' },
+          { code: 'DE', name: 'Germany', link: '/country/germany', target: 'same' },
+          { code: 'JP', name: 'Japan', link: '/country/japan', target: 'same' },
+          { code: 'KR', name: 'South Korea', link: '/country/south-korea', target: 'same' },
+          { code: 'GB', name: 'United Kingdom', link: '/country/united-kingdom', target: 'same' },
+          { code: 'NL', name: 'Netherlands', link: '/country/netherlands', target: 'same' },
+          { code: 'BR', name: 'Brazil', link: '/country/brazil', target: 'same' },
+          {
+            code: 'AE',
+            name: 'United Arab Emirates',
+            link: '/country/united-arab-emirates',
+            target: 'same',
+          },
+          { code: 'SG', name: 'Singapore', link: '/country/singapore', target: 'same' },
+        ],
         buttonLabel: 'View all countries',
+        buttonLink: '/countries',
         cardSubtitle: 'Import & Export data',
         cardAction: 'Explore',
       },
@@ -244,10 +569,35 @@ const HOME: PageDef = {
         badge(),
         ...heading(),
         area('paragraph', 'Paragraph', { max: 300, rows: 3 }),
-        { type: 'list', name: 'nodes', label: 'Cards around the globe', hint: 'Their places and icons are fixed, so the number of cards is fixed.', itemLabel: 'Card', max: 8, fixed: true, fields: [text('title', 'Title', { max: 40, required: true }), text('text', 'Text', { max: 60 })] },
+        {
+          type: 'list',
+          name: 'nodes',
+          label: 'Cards around the globe',
+          hint: 'Their places and icons are fixed, so the number of cards is fixed.',
+          itemLabel: 'Card',
+          max: 8,
+          fixed: true,
+          fields: [
+            text('title', 'Title', { max: 40, required: true }),
+            text('text', 'Text', { max: 60 }),
+          ],
+        },
         text('panelTitle', 'Panel title', { max: 60 }),
         text('liveLabel', 'Live label', { max: 20 }),
-        { type: 'list', name: 'stats', label: 'Panel numbers', hint: 'Placeholder figures. Replace them with real ones.', itemLabel: 'Number', max: 3, fixed: true, fields: [text('label', 'Label', { max: 30 }), number('value', 'Number', 'Decimals allowed, for example 1.2'), text('suffix', 'After the number', { max: 6 })] },
+        {
+          type: 'list',
+          name: 'stats',
+          label: 'Panel numbers',
+          hint: 'Placeholder figures. Replace them with real ones.',
+          itemLabel: 'Number',
+          max: 3,
+          fixed: true,
+          fields: [
+            text('label', 'Label', { max: 30 }),
+            number('value', 'Number', 'Decimals allowed, for example 1.2'),
+            text('suffix', 'After the number', { max: 6 }),
+          ],
+        },
         text('pillLeft', 'Bottom bar, first part', { max: 30 }),
         text('pillRight', 'Bottom bar, second part', { max: 40 }),
       ],
@@ -255,7 +605,8 @@ const HOME: PageDef = {
         badge: 'AI-Powered Trade Intelligence',
         heading: 'One AI Platform for',
         highlight: 'Complete US Trade Intelligence',
-        paragraph: 'Search, analyze and understand US trade in one place, from shipment data to buyers, suppliers and market trends.',
+        paragraph:
+          'Search, analyze and understand US trade in one place, from shipment data to buyers, suppliers and market trends.',
         nodes: [
           { title: 'Smart Trade Search', text: 'Search using natural language' },
           { title: 'Buyer Discovery', text: 'Find potential US buyers' },
@@ -280,7 +631,8 @@ const HOME: PageDef = {
     {
       key: 'as_featured',
       label: 'As Featured',
-      description: 'The logos come from the As Featured module. Only the words around them are edited here.',
+      description:
+        'The logos come from the As Featured module. Only the words around them are edited here.',
       fields: [
         text('heading', 'Heading', { max: 60, required: true }),
         area('paragraph', 'Paragraph', { max: 500, rows: 4 }),
@@ -289,7 +641,8 @@ const HOME: PageDef = {
       ],
       defaults: {
         heading: 'As Featured',
-        paragraph: 'USImportData.com has been referenced by leading global media platforms, financial publications, and policy analysts for accurate, shipment-level trade data, market intelligence, verified databases, and actionable import-export insights.',
+        paragraph:
+          'USImportData.com has been referenced by leading global media platforms, financial publications, and policy analysts for accurate, shipment-level trade data, market intelligence, verified databases, and actionable import-export insights.',
         buttonLabel: 'Discover More',
         tileLabel: 'Read coverage',
       },
@@ -297,44 +650,59 @@ const HOME: PageDef = {
     {
       key: 'happy_clients',
       label: 'Happy Clients',
-      description: 'The logos come from the Happy Clients module. Only the words around them are edited here.',
-      fields: [badge(), ...heading(), area('paragraph', 'Paragraph', { max: 300, rows: 3 }), text('buttonLabel', 'Button text', { max: 40 })],
+      description:
+        'The logos come from the Happy Clients module. Only the words around them are edited here.',
+      fields: [
+        badge(),
+        ...heading(),
+        area('paragraph', 'Paragraph', { max: 300, rows: 3 }),
+        text('buttonLabel', 'Button text', { max: 40 }),
+      ],
       defaults: {
         badge: 'Happy & Satisfied',
         heading: 'Our',
         highlight: 'Happy Clients',
-        paragraph: 'Importers, exporters and trade teams rely on USImportdata for accurate, shipment-level trade data. Here are some of the companies that trust us.',
+        paragraph:
+          'Importers, exporters and trade teams rely on USImportdata for accurate, shipment-level trade data. Here are some of the companies that trust us.',
         buttonLabel: 'View All Clients',
       },
     },
     {
       key: 'testimonials',
       label: 'Testimonials',
-      description: 'The cards come from the comments in Happy Clients. Only the words around them are edited here.',
+      description:
+        'The cards come from the comments in Happy Clients. Only the words around them are edited here.',
       fields: [badge(), ...heading(), area('paragraph', 'Paragraph', { max: 300, rows: 3 })],
       defaults: {
         badge: 'Client Testimonials',
         heading: 'Trusted by 10k+',
         highlight: 'businesses worldwide',
-        paragraph: 'See what importers, exporters and trade professionals say about our US trade data.',
+        paragraph:
+          'See what importers, exporters and trade professionals say about our US trade data.',
       },
     },
     {
       key: 'faq',
       label: 'FAQ',
-      description: 'The questions come from the FAQs module (Home group). Only the words and picture around them are edited here.',
+      description:
+        'The questions come from the FAQs module (Home group). Only the words and picture around them are edited here.',
       fields: [
         badge(),
         ...heading(),
         area('paragraph', 'Paragraph', { max: 300, rows: 3 }),
-        image('image', 'Picture', 'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.'),
+        image(
+          'image',
+          'Picture',
+          'Leave empty to keep the built-in picture. JPG, PNG or WebP, at least 400 px wide.',
+        ),
         text('imageAlt', 'Picture description', { max: 120 }),
       ],
       defaults: {
         badge: 'FAQ',
         heading: 'Frequently Asked',
         highlight: 'Questions',
-        paragraph: "Everything you need to know about US import-export data. Can't find your answer? Our team is happy to help.",
+        paragraph:
+          "Everything you need to know about US import-export data. Can't find your answer? Our team is happy to help.",
         image: '',
         imageAlt: 'FAQ',
       },
@@ -347,20 +715,53 @@ export const PAGE_DEFINITIONS: Record<string, PageDef> = { home: HOME };
 /* ---------- helpers ---------- */
 type Stored = Record<string, unknown> | null | undefined;
 
+// plain text (from before the editor existed, or from the built-in defaults) becomes paragraphs
+const BLOCK_START = /^\s*<(p|h[1-4]|ul|ol|blockquote|table|hr)[\s>/]/i;
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export function asHtml(value: unknown): string {
+  const text = typeof value === 'string' ? value : '';
+  if (text.trim() === '') return '';
+  if (BLOCK_START.test(text)) return text;
+  return text
+    .split(/\n{2,}/)
+    .map((part) => `<p>${escapeHtml(part.trim())}</p>`)
+    .join('');
+}
+
+// the editor fields inside list items are turned into HTML too
+function normalizeRich(fields: FieldDef[], row: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...row };
+  for (const sub of fields) {
+    if (sub.type === 'richtext') out[sub.name] = asHtml(out[sub.name]);
+    else if (sub.type === 'list' && Array.isArray(out[sub.name])) {
+      out[sub.name] = (out[sub.name] as Record<string, unknown>[]).map((r) =>
+        normalizeRich(sub.fields, r),
+      );
+    }
+  }
+  return out;
+}
+
 function mergeField(f: FieldDef, stored: unknown, fallback: unknown): unknown {
   if (f.type === 'list') {
     const s = Array.isArray(stored) ? (stored as Record<string, unknown>[]) : undefined;
     const d = Array.isArray(fallback) ? (fallback as Record<string, unknown>[]) : [];
-    if (f.fixed) return Array.from({ length: f.max }, (_, i) => ({ ...(d[i] ?? {}), ...(s?.[i] ?? {}) }));
-    return s ?? d;
+    if (f.fixed)
+      return Array.from({ length: f.max }, (_, i) =>
+        normalizeRich(f.fields, { ...(d[i] ?? {}), ...(s?.[i] ?? {}) }),
+      );
+    return (s ?? d).map((row) => normalizeRich(f.fields, row));
   }
+  if (f.type === 'richtext') return asHtml(stored ?? fallback);
   return stored ?? fallback ?? '';
 }
 
 // the values a form shows: what is saved, and the built-in wording for anything missing
 export function mergeValues(section: SectionDef, stored: Stored): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const f of section.fields) out[f.name] = mergeField(f, stored?.[f.name], section.defaults[f.name]);
+  for (const f of section.fields)
+    out[f.name] = mergeField(f, stored?.[f.name], section.defaults[f.name]);
   return out;
 }
 
@@ -379,6 +780,7 @@ export function resolveLayout(def: PageDef, stored: unknown): LayoutItem[] {
       result.push({ key: item.key, visible: item.visible !== false });
     }
   }
-  for (const s of def.sections) if (!result.some((r) => r.key === s.key)) result.push({ key: s.key, visible: true });
+  for (const s of def.sections)
+    if (!result.some((r) => r.key === s.key)) result.push({ key: s.key, visible: true });
   return result;
 }

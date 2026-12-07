@@ -42,6 +42,7 @@ export const cleanHtml = (html: string) =>
     allowedTags: [
       'p',
       'br',
+      'h1',
       'h2',
       'h3',
       'h4',
@@ -63,16 +64,20 @@ export const cleanHtml = (html: string) =>
       'td',
       'colgroup',
       'col',
+      'span', // only used for the text-size setting below
     ],
     allowedAttributes: {
       a: ['href', 'target', 'rel'],
       th: ['colspan', 'rowspan', 'colwidth'],
       td: ['colspan', 'rowspan', 'colwidth'],
       p: ['style'],
+      h1: ['style'],
       h2: ['style'],
       h3: ['style'],
       h4: ['style'],
+      span: ['class'],
     },
+    allowedClasses: { span: ['fs-sm', 'fs-lg', 'fs-xl'] }, // the text-size presets, nothing else
     allowedStyles: { '*': { 'text-align': [/^(left|center|right|justify)$/] } },
     allowedSchemes: ['https', 'mailto', 'tel'],
     allowProtocolRelative: false,

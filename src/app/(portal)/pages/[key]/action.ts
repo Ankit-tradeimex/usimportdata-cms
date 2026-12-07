@@ -96,8 +96,22 @@ export const savePageAction = defineAction(schema, async (input, user) => {
         const content = data[s.key] as Prisma.InputJsonValue;
         await tx.section.upsert({
           where: { pageId_key_locale: { pageId: page.id, key: s.key, locale } },
-          update: { content, status: 'published', draft: Prisma.DbNull, draftUpdatedAt: null, draftUserName: null },
-          create: { pageId: page.id, key: s.key, type: s.key, order, locale, content, status: 'published' },
+          update: {
+            content,
+            status: 'published',
+            draft: Prisma.DbNull,
+            draftUpdatedAt: null,
+            draftUserName: null,
+          },
+          create: {
+            pageId: page.id,
+            key: s.key,
+            type: s.key,
+            order,
+            locale,
+            content,
+            status: 'published',
+          },
         });
       }
       await tx.page.update({ where: { id: page.id }, data: { status: 'published' } });

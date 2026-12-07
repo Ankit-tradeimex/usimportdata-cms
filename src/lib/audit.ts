@@ -85,30 +85,33 @@ export async function withAudit<T>(
 ): Promise<T> {
   const meta = await getRequestMeta(); // read before the transaction starts
 
-  return db.$transaction(async (tx) => {
-    const result = await run(tx);
+  return db.$transaction(
+    async (tx) => {
+      const result = await run(tx);
 
-    const entityId =
-      typeof options.entityId === 'function' ? options.entityId(result) : options.entityId;
-    const changes =
-      typeof options.changes === 'function'
-        ? (options.changes as (r: T) => unknown)(result)
-        : options.changes;
+      const entityId =
+        typeof options.entityId === 'function' ? options.entityId(result) : options.entityId;
+      const changes =
+        typeof options.changes === 'function'
+          ? (options.changes as (r: T) => unknown)(result)
+          : options.changes;
 
-    await tx.auditLog.create({
-      data: {
-        userId: options.user.id,
-        userName: options.user.name,
-        userEmail: options.user.email,
-        action: options.action,
-        entity: options.entity,
-        entityId: entityId ?? null,
-        location: options.location,
-        changes: clean(changes),
-        ...meta,
-      },
-    });
+      await tx.auditLog.create({
+        data: {
+          userId: options.user.id,
+          userName: options.user.name,
+          userEmail: options.user.email,
+          action: options.action,
+          entity: options.entity,
+          entityId: entityId ?? null,
+          location: options.location,
+          changes: clean(changes),
+          ...meta,
+        },
+      });
 
-    return result;
-  });
+      return result;
+    },
+    { maxWait: 10000, timeout: 60000 },
+  );
 }

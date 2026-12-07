@@ -67,6 +67,45 @@ body {
 .rte .selectedCell {
   background: #dbeafe;
 }
+
+/* ---------- headings and text sizes inside the text editor (the page's base styles remove headings) ---------- */
+.rte h1 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0f172a;
+}
+.rte h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0f172a;
+}
+.rte h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #0f172a;
+}
+.rte h4 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #0f172a;
+}
+.rte .fs-sm {
+  font-size: 0.875em;
+}
+.rte .fs-lg {
+  font-size: 1.25em;
+}
+.rte .fs-xl {
+  font-size: 1.6em;
+}
 /* @utility no-scrollbar {
   &::-webkit-scrollbar {
     display: none;

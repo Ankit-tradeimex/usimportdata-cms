@@ -1,17 +1,39 @@
 import { z } from 'zod';
-import { optionalId } from '@/lib/fields';
+import { cleanHtml, optionalId } from '@/lib/fields';
 import type { FieldDef, PageDef } from '@/lib/page-definitions';
 
 const LINK_RE = /^(\/(?!\/)\S*|#\S*|https:\/\/\S+)$/;
 const NUMBER_RE = /^\d{1,7}(\.\d{1,2})?$/;
+const BLOCK_START = /^<(p|h[1-4]|ul|ol|blockquote|table|hr)[\s>/]/i;
+
+// what the editor sent, cleaned again on the server. An empty editor becomes ''. Bare text is wrapped in a paragraph.
+function cleanEditorHtml(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const html = cleanHtml(value);
+  if (html === '' || html === '<p></p>') return '';
+  return BLOCK_START.test(html) ? html : `<p>${html}</p>`;
+}
 
 function fieldSchema(f: FieldDef): z.ZodType {
   switch (f.type) {
     case 'text':
     case 'textarea': {
       const max = f.max ?? 200;
-      const base = z.string({ error: `${f.label} is required` }).trim().max(max, `${f.label} must be ${max} characters or fewer`);
+      const base = z
+        .string({ error: `${f.label} is required` })
+        .trim()
+        .max(max, `${f.label} must be ${max} characters or fewer`);
       return f.required ? base.min(1, `${f.label} is required`) : base.default('');
+    }
+    case 'richtext': {
+      const max = f.max ?? 3000;
+      const base = z
+        .string()
+        .max(max, `${f.label} is too long (at most ${max} characters, including formatting)`);
+      return z.preprocess(
+        cleanEditorHtml,
+        f.required ? base.min(1, `${f.label} is required`) : base,
+      );
     }
     case 'link':
       return z
@@ -19,7 +41,10 @@ function fieldSchema(f: FieldDef): z.ZodType {
         .trim()
         .max(300, `${f.label} is too long`)
         .default('')
-        .refine((v) => v === '' || LINK_RE.test(v), 'Use /page, #section or a full https:// address');
+        .refine(
+          (v) => v === '' || LINK_RE.test(v),
+          'Use /page, #section or a full https:// address',
+        );
     case 'number':
       return z
         .string()
@@ -29,11 +54,18 @@ function fieldSchema(f: FieldDef): z.ZodType {
     case 'image':
       return optionalId.transform((v: unknown) => (v ? String(v) : ''));
     case 'select':
-      return z.enum(f.options.map((o) => o.value) as [string, ...string[]], { error: `Choose a value for ${f.label}` });
+      return z.enum(f.options.map((o) => o.value) as [string, ...string[]], {
+        error: `Choose a value for ${f.label}`,
+      });
     case 'list': {
-      const item = z.object(Object.fromEntries(f.fields.map((sub) => [sub.name, fieldSchema(sub)])));
+      const item = z.object(
+        Object.fromEntries(f.fields.map((sub) => [sub.name, fieldSchema(sub)])),
+      );
       const min = f.fixed ? f.max : (f.min ?? 0);
-      return z.array(item, { error: `${f.label} is missing` }).min(min, `${f.label}: at least ${min} needed`).max(f.max, `${f.label}: at most ${f.max} allowed`);
+      return z
+        .array(item, { error: `${f.label} is missing` })
+        .min(min, `${f.label}: at least ${min} needed`)
+        .max(f.max, `${f.label}: at most ${f.max} allowed`);
     }
   }
 }
@@ -42,19 +74,31 @@ function fieldSchema(f: FieldDef): z.ZodType {
 export function buildPageSchema(def: PageDef) {
   return z.object(
     Object.fromEntries(
-      def.sections.map((s) => [s.key, z.object(Object.fromEntries(s.fields.map((f) => [f.name, fieldSchema(f)])))]),
+      def.sections.map((s) => [
+        s.key,
+        z.object(Object.fromEntries(s.fields.map((f) => [f.name, fieldSchema(f)]))),
+      ]),
     ),
   );
 }
 
 // every picture chosen in a section, with the field path used for error messages
-export function collectImages(fields: FieldDef[], values: Record<string, unknown>, prefix: string): { path: string; id: number }[] {
+export function collectImages(
+  fields: FieldDef[],
+  values: Record<string, unknown>,
+  prefix: string,
+): { path: string; id: number }[] {
   const out: { path: string; id: number }[] = [];
   for (const f of fields) {
     const v = values?.[f.name];
-    if (f.type === 'image' && typeof v === 'string' && v) out.push({ path: `${prefix}.${f.name}`, id: Number(v) });
+    if (f.type === 'image' && typeof v === 'string' && v)
+      out.push({ path: `${prefix}.${f.name}`, id: Number(v) });
     if (f.type === 'list' && Array.isArray(v)) {
-      v.forEach((row, i) => out.push(...collectImages(f.fields, row as Record<string, unknown>, `${prefix}.${f.name}.${i}`)));
+      v.forEach((row, i) =>
+        out.push(
+          ...collectImages(f.fields, row as Record<string, unknown>, `${prefix}.${f.name}.${i}`),
+        ),
+      );
     }
   }
   return out;

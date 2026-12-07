@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { Mark } from '@tiptap/core';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
@@ -25,6 +26,36 @@ import {
   Unlink,
 } from 'lucide-react';
 import { useFormContext } from './Form';
+
+// text size: a few presets only (small, large, extra large). Saved as a class on a <span>; the public site styles it.
+const SIZES = ['sm', 'lg', 'xl'] as const;
+const FontSize = Mark.create({
+  name: 'fontSize',
+  addAttributes() {
+    return {
+      size: {
+        default: null,
+        parseHTML: (el: HTMLElement) => SIZES.find((x) => el.classList.contains(`fs-${x}`)) ?? null,
+        renderHTML: (attrs: { size?: string | null }) =>
+          attrs.size ? { class: `fs-${attrs.size}` } : {},
+      },
+    };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: 'span',
+        getAttrs: (el: HTMLElement | string) =>
+          typeof el !== 'string' && SIZES.some((x) => el.classList.contains(`fs-${x}`))
+            ? null
+            : false,
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['span', HTMLAttributes, 0];
+  },
+});
 
 type Props = {
   name: string;
@@ -88,13 +119,13 @@ function Toolbar({ editor }: { editor: Editor }) {
       right: e.isActive({ textAlign: 'right' }),
       link: e.isActive('link'),
       inTable: e.isActive('table'),
-      block: e.isActive('heading', { level: 2 })
-        ? '2'
-        : e.isActive('heading', { level: 3 })
-          ? '3'
-          : e.isActive('heading', { level: 4 })
-            ? '4'
-            : 'p',
+      h1: e.isActive('heading', { level: 1 }),
+      h2: e.isActive('heading', { level: 2 }),
+      h3: e.isActive('heading', { level: 3 }),
+      h4: e.isActive('heading', { level: 4 }),
+      sizeSm: e.isActive('fontSize', { size: 'sm' }),
+      sizeLg: e.isActive('fontSize', { size: 'lg' }),
+      sizeXl: e.isActive('fontSize', { size: 'xl' }),
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
     }),
@@ -131,24 +162,57 @@ function Toolbar({ editor }: { editor: Editor }) {
           <Redo2 className={icon} />
         </Btn>
         <Sep />
-        <select
-          aria-label="Text style"
-          value={s.block}
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v === 'p') chain().setParagraph().run();
-            else
-              chain()
-                .setHeading({ level: Number(v) as 2 | 3 | 4 })
-                .run();
-          }}
-          className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
+        {/* buttons instead of a dropdown: a dropdown steals the text selection, so the heading was not applied */}
+        <Btn
+          label="Heading 1 (use once per page, it is the main title. Click again for normal text)"
+          active={s.h1}
+          onClick={() => chain().toggleHeading({ level: 1 }).run()}
         >
-          <option value="p">Paragraph</option>
-          <option value="2">Heading 2</option>
-          <option value="3">Heading 3</option>
-          <option value="4">Heading 4</option>
-        </select>
+          <span className="text-xs font-bold">H1</span>
+        </Btn>
+        <Btn
+          label="Heading 2 (click again for normal text)"
+          active={s.h2}
+          onClick={() => chain().toggleHeading({ level: 2 }).run()}
+        >
+          <span className="text-xs font-bold">H2</span>
+        </Btn>
+        <Btn
+          label="Heading 3 (click again for normal text)"
+          active={s.h3}
+          onClick={() => chain().toggleHeading({ level: 3 }).run()}
+        >
+          <span className="text-xs font-bold">H3</span>
+        </Btn>
+        <Btn
+          label="Heading 4 (click again for normal text)"
+          active={s.h4}
+          onClick={() => chain().toggleHeading({ level: 4 }).run()}
+        >
+          <span className="text-xs font-bold">H4</span>
+        </Btn>
+        <Sep />
+        {/* text size: click again to go back to normal */}
+        {(
+          [
+            ['sm', 'Small text', s.sizeSm, 'A-'],
+            ['lg', 'Large text', s.sizeLg, 'A+'],
+            ['xl', 'Extra large text', s.sizeXl, 'A++'],
+          ] as const
+        ).map(([size, label, active, text]) => (
+          <Btn
+            key={size}
+            label={`${label} (click again for normal size)`}
+            active={active}
+            onClick={() =>
+              active
+                ? chain().unsetMark('fontSize').run()
+                : chain().setMark('fontSize', { size }).run()
+            }
+          >
+            <span className="text-xs font-bold">{text}</span>
+          </Btn>
+        ))}
         <Sep />
         <Btn label="Bold" active={s.bold} onClick={() => chain().toggleBold().run()}>
           <Bold className={icon} />
@@ -292,19 +356,22 @@ function Toolbar({ editor }: { editor: Editor }) {
 
 export default function RichTextField({ name, label, hint, defaultValue, required }: Props) {
   const { errors, markDirty } = useFormContext();
-  const inputRef = useRef<HTMLInputElement>(null); // this hidden box is what the form actually sends
+  // the editor's HTML. The hidden box below is what the form sends. It is controlled by React,
+  // so a re-render can never put the old text back (setting its value by hand could be overwritten).
+  const [html, setHtml] = useState(defaultValue ?? '');
   const error = errors[name];
 
   const editor = useEditor({
     immediatelyRender: false, // avoids a server/browser mismatch
     extensions: [
       StarterKit.configure({
-        heading: { levels: [2, 3, 4] }, // h1 is kept for the page title
+        heading: { levels: [1, 2, 3, 4] }, // H1 is allowed, but a page should have only one (its main title)
         code: false,
         codeBlock: false,
         link: { openOnClick: false, autolink: false },
       }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      FontSize,
       Table,
       TableRow,
       TableHeader,
@@ -315,7 +382,7 @@ export default function RichTextField({ name, label, hint, defaultValue, require
       attributes: { class: 'rte min-h-48 px-4 py-3 outline-none', 'aria-label': label },
     },
     onUpdate: ({ editor: e }) => {
-      if (inputRef.current) inputRef.current.value = e.isEmpty ? '' : e.getHTML();
+      setHtml(e.isEmpty ? '' : e.getHTML());
       markDirty();
     },
   });
@@ -342,7 +409,7 @@ export default function RichTextField({ name, label, hint, defaultValue, require
         <EditorContent editor={editor} />
       </div>
 
-      <input ref={inputRef} type="hidden" name={name} defaultValue={defaultValue ?? ''} />
+      <input type="hidden" name={name} value={html} readOnly />
 
       {error ? (
         <p role="alert" className="mt-1.5 text-sm text-brand-red">

@@ -47,6 +47,7 @@ async function seedSite(adminEmail: string) {
       });
     }
   }
+
   await db.setting.upsert({
     where: { id: 1 },
     update: {},
