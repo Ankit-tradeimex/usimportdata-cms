@@ -148,6 +148,69 @@ async function seedFeatured() {
   }
 }
 
+// The owner is the ONE user who manages other users. The seed creates it only when no owner exists yet.
+// It never changes an existing owner (email or password), and it never creates a second owner.
+async function seedOwner(email: string) {
+  // 1. an owner already exists: touch nothing
+  const owner = await db.user.findFirst({ where: { isOwner: true }, select: { email: true } });
+  if (owner) {
+    console.log(`The owner already exists (${owner.email}). Nothing changed.`);
+    return;
+  }
+
+  // 2. no owner yet, but a user with this email exists (your existing main user before the flag was set).
+  //    The seed does not change it. Mark it as owner once, by hand, with the SQL line below.
+  const sameEmail = await db.user.findUnique({ where: { email }, select: { id: true } });
+  if (sameEmail) {
+    console.log(
+      `No owner is set, but a user with ${email} already exists. The seed did not change it.\n` +
+        `To make this user the owner, run this once in the SQL editor:\n` +
+        `  UPDATE users SET isOwner = true WHERE email = '${email}';`,
+    );
+    return;
+  }
+
+  // 3. no owner and no such user: create the owner
+  const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 12);
+
+  try {
+    await db.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name: env.ADMIN_NAME,
+          email,
+          passwordHash,
+          isOwner: true,
+          mustChangePassword: false,
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          userId: user.id,
+          userName: user.name,
+          userEmail: user.email,
+          action: 'create',
+          entity: 'user',
+          entityId: String(user.id),
+          location: 'Seed script',
+          changes: { name: user.name, email: user.email, isOwner: true },
+        },
+      });
+    });
+  } catch (error) {
+    // the unique index on isOwner allows only one owner, even if two seeds run at the same time
+    if ((error as { code?: string })?.code === 'P2002') {
+      console.log(
+        'An owner or a user with this email was created at the same moment. Nothing changed.',
+      );
+      return;
+    }
+    throw error;
+  }
+
+  console.log(`Created the owner: ${email}`);
+}
+
 async function main() {
   const email = env.ADMIN_EMAIL.toLowerCase();
   await seedSite(email);
@@ -155,34 +218,7 @@ async function main() {
 
   await seedFeatured();
 
-  const existing = await db.user.findUnique({ where: { email } });
-
-  if (existing) {
-    console.log(`User ${email} already exists. Nothing changed.`);
-    return;
-  }
-
-  const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 12);
-
-  await db.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: { name: env.ADMIN_NAME, email, passwordHash },
-    });
-    await tx.auditLog.create({
-      data: {
-        userId: user.id,
-        userName: user.name,
-        userEmail: user.email,
-        action: 'create',
-        entity: 'user',
-        entityId: String(user.id),
-        location: 'Seed script',
-        changes: { name: user.name, email: user.email },
-      },
-    });
-  });
-
-  console.log(`Created the first user: ${email}`);
+  await seedOwner(email);
 }
 
 main()

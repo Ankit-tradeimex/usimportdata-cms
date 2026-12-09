@@ -50,15 +50,25 @@ function toFieldErrors(error: z.ZodError) {
     await withAudit(...);               // your change
     return { message: "Saved." };       // optional, "Saved." is the default
   });
+
+  Owner-only action (user management), pass { ownerOnly: true } as the third argument:
+  export const addUser = defineAction(schema, async (input, user) => { ... }, { ownerOnly: true });
 */
 export function defineAction<S extends z.ZodType>(
   schema: S,
   handler: (input: z.output<S>, user: User) => Promise<Partial<FormState> | void>,
+  options: { ownerOnly?: boolean } = {},
 ) {
   return async (_prev: FormState, formData: FormData): Promise<FormState> => {
     // 1. who is calling? (every action must check this itself)
     const user = await getCurrentUser();
     if (!user) return { ok: false, message: 'Your session has expired. Please log in again.' };
+
+    // 1b. owner-only actions (user management): checked here on the server, before anything else happens
+    if (options.ownerOnly && !user.isOwner) {
+      console.warn(`Blocked: ${user.email} tried an owner-only action.`);
+      return { ok: false, message: 'Only the owner can do this.' };
+    }
 
     // 2. is the input valid?
     const parsed = schema.safeParse(formToObject(formData));

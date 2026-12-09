@@ -24,7 +24,13 @@ import {
   Smile,
 } from 'lucide-react';
 
-export type NavItem = { label: string; href: string; icon: LucideIcon; ready?: boolean };
+export type NavItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  ready?: boolean;
+  ownerOnly?: boolean; // shown only to the owner
+};
 export type NavGroup = { title?: string; items: NavItem[] };
 
 // ready: true once the page exists. The others show as "Soon" and can't be clicked.
@@ -72,7 +78,16 @@ export const NAV: NavGroup[] = [
       { label: 'Media', href: '/media', icon: ImageIcon, ready: true },
       { label: 'Activity', href: '/activity', icon: Activity },
       { label: 'Trash', href: '/trash', icon: Trash2 },
-      { label: 'Users', href: '/users', icon: Users },
+      { label: 'Users', href: '/users', icon: Users, ready: true, ownerOnly: true },
     ],
   },
 ];
+
+// the menu for one user: owner-only links are removed for everybody else.
+// This only HIDES the link. The users pages and actions check the owner again on the server.
+export function navFor(isOwner: boolean): NavGroup[] {
+  return NAV.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.ownerOnly || isOwner),
+  })).filter((group) => group.items.length > 0);
+}

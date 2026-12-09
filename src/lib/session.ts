@@ -49,7 +49,14 @@ export const getCurrentUser = cache(async () => {
     });
   }
 
-  return { id: session.user.id, name: session.user.name, email: session.user.email };
+  return {
+    id: session.user.id,
+    name: session.user.name,
+    email: session.user.email,
+    // read from the database on every request, never from the cookie. Only a real `true` counts as owner.
+    isOwner: session.user.isOwner === true,
+    mustChangePassword: session.user.mustChangePassword,
+  };
 });
 
 export async function destroySession() {
