@@ -6,5 +6,13 @@ import { getCurrentUser } from '@/lib/session';
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect('/login');
-  return <PortalShell user={{ name: user.name, email: user.email }}>{children}</PortalShell>;
+
+  // a user with a temporary password must choose their own before anything else
+  if (user.mustChangePassword) redirect('/change-password');
+
+  return (
+    <PortalShell user={{ name: user.name, email: user.email, isOwner: user.isOwner }}>
+      {children}
+    </PortalShell>
+  );
 }

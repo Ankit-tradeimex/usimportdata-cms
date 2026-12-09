@@ -59,6 +59,12 @@ export const getCurrentUser = cache(async () => {
   };
 });
 
+// the hash of the session cookie of THIS browser, or null. Used to end every other session of a user.
+export async function getCurrentTokenHash() {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? hashToken(token) : null;
+}
+
 export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;

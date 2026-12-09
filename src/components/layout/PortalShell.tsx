@@ -3,16 +3,19 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, Menu, X } from 'lucide-react';
+import { KeyRound, LogOut, Menu, X } from 'lucide-react';
 import { logoutAction } from '@/app/actions/auth';
-import { NAV } from '@/lib/nav';
+import { navFor } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 
-type Props = { user: { name: string; email: string }; children: React.ReactNode };
-
+type Props = {
+  user: { name: string; email: string; isOwner?: boolean };
+  children: React.ReactNode;
+};
 export default function PortalShell({ user, children }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false); // mobile menu
+  const nav = navFor(user.isOwner === true); // owner-only links are hidden for everybody else
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -56,7 +59,7 @@ export default function PortalShell({ user, children }: Props) {
           aria-label="Portal"
           className="flex-1 space-y-6 overflow-y-auto px-3 pb-6 pt-2 no-scrollbar"
         >
-          {NAV.map((group, i) => (
+          {nav.map((group, i) => (
             <div key={group.title ?? i}>
               {group.title && (
                 <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/40">
@@ -131,6 +134,13 @@ export default function PortalShell({ user, children }: Props) {
           <span className="grid h-10 w-10 place-items-center rounded-full bg-linear-to-br from-brand-red to-brand-navy text-sm font-bold text-white">
             {initials}
           </span>
+          <Link
+            href="/change-password"
+            className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-700 transition hover:border-brand-red/40 hover:text-brand-red"
+          >
+            <KeyRound className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Password</span>
+          </Link>
           <form action={logoutAction}>
             <button
               type="submit"
