@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import PortalShell from '@/components/layout/PortalShell';
+import ProofKeeper from '@/components/layout/ProofKeeper';
 import { getCurrentUser } from '@/lib/session';
 
 // the real check: every page inside (portal) needs a valid session
@@ -12,6 +13,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
   return (
     <PortalShell user={{ name: user.name, email: user.email, isOwner: user.isOwner }}>
+      <ProofKeeper />
       {children}
     </PortalShell>
   );

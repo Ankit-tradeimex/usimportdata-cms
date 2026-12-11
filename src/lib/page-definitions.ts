@@ -241,12 +241,75 @@ const HOME: PageDef = {
     {
       key: 'search',
       label: 'Search',
-      description: 'The two buttons that switch between the AI search and the live data search.',
+      description:
+        'The two buttons that switch between the AI search and the live data search, and their example searches.',
       fields: [
         text('aiLabel', 'AI search button', { max: 40 }),
         text('liveLabel', 'Live data search button', { max: 40 }),
+        {
+          type: 'list',
+          name: 'aiExamples',
+          label: 'AI search: typing examples',
+          itemLabel: 'Example',
+          min: 1,
+          max: 8,
+          hint: 'Typed one after another inside the empty AI search box. Any language.',
+          fields: [text('text', 'Example search', { max: 120, required: true })],
+        },
+        {
+          type: 'list',
+          name: 'aiSuggestions',
+          label: 'AI search: suggestion buttons',
+          itemLabel: 'Suggestion',
+          min: 1,
+          max: 8,
+          hint: 'The buttons under the AI search box. A click fills the box with the text.',
+          fields: [
+            text('lang', 'Language tag', {
+              max: 4,
+              hint: 'Two letters shown on the button, for example EN, HI or ES.',
+            }),
+            text('text', 'Search text', { max: 120, required: true }),
+          ],
+        },
+        {
+          type: 'list',
+          name: 'liveExamples',
+          label: 'Live search: "Try" examples',
+          itemLabel: 'Example',
+          min: 0,
+          max: 6,
+          hint: 'The buttons under the live data search. A click fills both the product and the HS code. Remove all to hide them.',
+          fields: [
+            text('product', 'Product', { max: 60, required: true }),
+            text('hs', 'HS code', { max: 10, hint: 'Digits only: 2, 4, 6, 8 or 10 digits.' }),
+          ],
+        },
       ],
-      defaults: { aiLabel: 'AI Search', liveLabel: 'Search Live Data' },
+      defaults: {
+        aiLabel: 'AI Search',
+        liveLabel: 'Search Live Data',
+        aiExamples: [
+          { text: 'Show me fish export data of Maldives with HS code' },
+          { text: 'सेब का आयात डेटा दिखाओ' },
+          { text: 'Datos de importación de café de Brasil 2025' },
+          { text: 'Top importers of electronics from China' },
+          { text: '显示印度的棉花出口数据' },
+        ],
+        aiSuggestions: [
+          { lang: 'EN', text: 'Show me fish export data of Maldives with HS code' },
+          { lang: 'EN', text: 'Who imports cotton from India in 2025?' },
+          { lang: 'HI', text: 'चावल का निर्यात डेटा दिखाओ' },
+          { lang: 'ES', text: 'Datos de importación de café de Brasil' },
+          { lang: 'ZH', text: '显示中国电子产品进口数据' },
+          { lang: 'FR', text: 'Exportations de vin vers la France' },
+        ],
+        liveExamples: [
+          { product: 'Smartphones', hs: '851713' },
+          { product: 'Cotton T-shirts', hs: '6109' },
+          { product: 'Lithium batteries', hs: '850760' },
+        ],
+      },
     },
     {
       key: 'why_choose_us',

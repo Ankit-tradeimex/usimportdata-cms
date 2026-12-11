@@ -27,6 +27,12 @@ const schema = z.object({
   website: optionalHttpsUrl,
   personName: optionalText(120),
   showOnHome: checkbox,
+  showAsTestimonial: checkbox,
+  // 1 to 5 stars, or empty for no stars
+  rating: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z.coerce.number().int().min(1, 'Choose 1 to 5 stars').max(5, 'Choose 1 to 5 stars').optional(),
+  ),
   published: checkbox,
   quote: optionalText(300),
   personRole: optionalText(120),
@@ -44,6 +50,8 @@ export const saveClientAction = defineAction(schema, async (input, user) => {
   const logoProblem = await checkMedia(input.logoId, CLIENT_LOGO_RULES);
   if (logoProblem) errors.logoId = logoProblem;
   else if (input.published && !input.logoId) errors.logoId = 'Add a logo before publishing';
+  if (input.showAsTestimonial && locale === 'en' && !input.quote)
+    errors.quote = 'Add a comment (English) to show this client as a testimonial';
   if (Object.keys(errors).length > 0)
     return { ok: false, message: 'Please fix the highlighted fields.', fieldErrors: errors };
 
@@ -53,6 +61,8 @@ export const saveClientAction = defineAction(schema, async (input, user) => {
     website: input.website ?? null,
     personName: input.personName ?? null,
     showOnHome: input.showOnHome,
+    showAsTestimonial: input.showAsTestimonial,
+    rating: input.rating ?? null,
     status: input.published ? ('published' as const) : ('draft' as const),
   };
   const texts = { quote: input.quote ?? null, personRole: input.personRole ?? null };

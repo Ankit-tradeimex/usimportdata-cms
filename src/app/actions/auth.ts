@@ -1,8 +1,10 @@
 'use server';
 
 import bcrypt from 'bcryptjs';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { PROOF_COOKIE, SESSION_COOKIE } from '@/lib/constants';
 import { db } from '@/lib/db';
 import { writeAudit } from '@/lib/audit';
 import { createSession, destroySession, getCurrentUser } from '@/lib/session';
@@ -61,7 +63,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     // same message for every case, so nobody can learn which emails exist
     return { error: 'Invalid email or password.', email };
   }
- 
+
   await createSession(user.id);
   await db.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } });
   await writeAudit({
@@ -74,7 +76,8 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     location: 'Login page',
   });
 
-  redirect('/');
+  // the browser now makes its secret key and proves it (src/app/device), then continues to the portal
+  redirect('/device');
 }
 
 export async function logoutAction() {
@@ -90,5 +93,16 @@ export async function logoutAction() {
       entityId: String(user.id),
     });
   }
+  redirect('/login');
+}
+
+/*
+  "Back to login" on the /device page. It only forgets the cookies in THIS browser and does NOT end the session
+  in the database. Otherwise anyone holding a copy of the cookie could log the real user out by pressing it.
+*/
+export async function leaveAction() {
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+  jar.delete(PROOF_COOKIE);
   redirect('/login');
 }

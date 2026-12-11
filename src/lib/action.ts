@@ -1,5 +1,6 @@
 import { unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
+import { confirmOwnPassword } from '@/lib/reauth';
 import { getCurrentUser } from '@/lib/session';
 import type { FormState } from '@/types/form';
 
@@ -54,13 +55,15 @@ function toFieldErrors(error: z.ZodError) {
   Options (third argument):
     { ownerOnly: true }        only the owner may run it (user management)
     { allowMustChange: true }  also allowed while the user still has a temporary password (change-password only)
+    { confirmPassword: true }  the form must send the user's own password in a field named "confirmPassword"
+                               (for dangerous actions: a valid login alone is not enough)
   Owner-only action (user management), pass { ownerOnly: true } as the third argument:
   export const addUser = defineAction(schema, async (input, user) => { ... }, { ownerOnly: true });
 */
 export function defineAction<S extends z.ZodType>(
   schema: S,
   handler: (input: z.output<S>, user: User) => Promise<Partial<FormState> | void>,
-  options: { ownerOnly?: boolean; allowMustChange?: boolean } = {},
+  options: { ownerOnly?: boolean; allowMustChange?: boolean; confirmPassword?: boolean } = {},
 ) {
   return async (_prev: FormState, formData: FormData): Promise<FormState> => {
     // 1. who is calling? (every action must check this itself)
@@ -86,6 +89,18 @@ export function defineAction<S extends z.ZodType>(
         message: 'Please fix the highlighted fields.',
         fieldErrors: toFieldErrors(parsed.error),
       };
+    }
+
+    // 2a. dangerous actions: the person must type their own password again
+    if (options.confirmPassword) {
+      const check = await confirmOwnPassword(user, String(formData.get('confirmPassword') ?? ''));
+      if (!check.ok) {
+        return {
+          ok: false,
+          message: check.message,
+          fieldErrors: { confirmPassword: check.message },
+        };
+      }
     }
 
     // 3. do the change

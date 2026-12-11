@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useState } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, TriangleAlert } from 'lucide-react';
 import Form from '@/components/forms/Form';
 import { TextField } from '@/components/forms/Fields';
@@ -30,6 +30,13 @@ export function NewUserForm() {
         required
         generate
         hint="At least 10 characters. Tell it to the user yourself. They must choose a new password at the first login."
+      />
+      <PasswordField
+        name="confirmPassword"
+        label="Your password"
+        required
+        autoComplete="current-password"
+        hint="Enter your own password to confirm."
       />
     </Form>
   );
@@ -89,6 +96,13 @@ export function ResetPasswordForm({ id }: { id: number }) {
           generate
           hint="All sessions of this user end at once, and they must choose a new password at the next login."
         />
+        <PasswordField
+          name="confirmPassword"
+          label="Your password"
+          required
+          autoComplete="current-password"
+          hint="Enter your own password to confirm."
+        />
       </Form>
     </div>
   );
@@ -97,7 +111,13 @@ export function ResetPasswordForm({ id }: { id: number }) {
 /* deactivate / reactivate */
 export function UserStatusForm({ id, active }: { id: number; active: boolean }) {
   const [state, formAction, pending] = useActionState(setActiveAction, {} as FormState);
+  const [password, setPassword] = useState('');
   const next = !active;
+
+  // the password is cleared once the change went through, so it does not stay on the screen
+  useEffect(() => {
+    if (state.ok) setPassword('');
+  }, [state]);
 
   const submit = () => {
     if (
@@ -111,11 +131,21 @@ export function UserStatusForm({ id, active }: { id: number; active: boolean }) 
     const data = new FormData();
     data.set('id', String(id));
     data.set('active', String(next));
+    data.set('confirmPassword', password);
     startTransition(() => formAction(data));
   };
 
   return (
     <div className="flex flex-wrap items-center gap-4">
+      <input
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        autoComplete="current-password"
+        placeholder="Your password"
+        aria-label="Your password, to confirm"
+        className="h-11 w-56 rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-red/50 focus:ring-4 focus:ring-brand-red/10"
+      />
       <button
         type="button"
         onClick={submit}
@@ -139,7 +169,7 @@ export function UserStatusForm({ id, active }: { id: number; active: boolean }) 
           ) : (
             <TriangleAlert className="h-4 w-4" aria-hidden="true" />
           )}
-          {state.message}
+          {state.fieldErrors?.confirmPassword ?? state.message}
         </p>
       )}
     </div>

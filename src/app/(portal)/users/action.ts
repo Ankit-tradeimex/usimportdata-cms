@@ -10,6 +10,8 @@ import { hashPassword, passwordSchema } from '@/lib/password';
 
 /*
   Every action here is { ownerOnly: true }: defineAction refuses anyone who is not the owner.
+  Create, reset password and deactivate / reactivate also need { confirmPassword: true }: the owner types their
+  own password again, so a copied login cookie alone cannot take over accounts.
   NOTHING in this file ever writes isOwner. Never set it to false either: the column is unique,
   so only NULL (the default) can be shared by many users.
 */
@@ -69,7 +71,7 @@ export const createUserAction = defineAction(
     revalidatePath('/users');
     redirect('/users');
   },
-  { ownerOnly: true },
+  { ownerOnly: true, confirmPassword: true },
 );
 
 /* ---------- edit name and email ---------- */
@@ -163,7 +165,7 @@ export const resetPasswordAction = defineAction(
       message: `Password reset. ${ended} session(s) ended. The user must choose a new password at the next login.`,
     };
   },
-  { ownerOnly: true },
+  { ownerOnly: true, confirmPassword: true },
 );
 
 /* ---------- deactivate / reactivate (users are never deleted) ---------- */
@@ -206,5 +208,5 @@ export const setActiveAction = defineAction(
         : `User deactivated. ${ended} session(s) ended.`,
     };
   },
-  { ownerOnly: true },
+  { ownerOnly: true, confirmPassword: true },
 );

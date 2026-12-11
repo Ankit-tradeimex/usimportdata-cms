@@ -36,6 +36,8 @@ export default async function ClientEditorPage({ id, lang }: { id?: number; lang
     website: client?.website ?? '',
     personName: client?.personName ?? '',
     showOnHome: client?.showOnHome ?? true,
+    showAsTestimonial: client?.showAsTestimonial ?? false,
+    rating: client?.rating ? String(client.rating) : '',
     published: client?.status === 'published',
     quote: text?.quote ?? '',
     personRole: text?.personRole ?? '',

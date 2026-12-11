@@ -2,7 +2,7 @@
 
 import EditorForm from '@/components/forms/EditorForms';
 import MediaField from '@/components/forms/MediaField';
-import { SwitchField, TextAreaField, TextField } from '@/components/forms/Fields';
+import { SelectField, SwitchField, TextAreaField, TextField } from '@/components/forms/Fields';
 import type { Locale } from '@/lib/locale';
 import { CLIENT_LOGO_RULES, type PickerImage } from '@/lib/media-rules';
 import { saveClientAction } from './action';
@@ -14,6 +14,8 @@ export type ClientValues = {
   website: string;
   personName: string;
   showOnHome: boolean;
+  showAsTestimonial: boolean;
+  rating: string;
   published: boolean;
   quote: string;
   personRole: string;
@@ -40,7 +42,7 @@ export default function ClientForm({ locale, languageSlot, values, images, lastE
         {
           key: 'details',
           label: 'Details',
-          names: ['name', 'logoId', 'website', 'personName'],
+          names: ['name', 'logoId', 'website', 'personName', 'rating'],
           content: (
             <>
               <input type="hidden" name="id" value={values.id} />
@@ -76,11 +78,28 @@ export default function ClientForm({ locale, languageSlot, values, images, lastE
                 hint="Who gave the comment. Optional."
                 defaultValue={values.personName}
               />
+              <SelectField
+                name="rating"
+                label="Rating"
+                hint="Stars shown on the testimonial. Choose one only if the customer gave this rating."
+                placeholder="No stars"
+                options={[1, 2, 3, 4, 5].map((n) => ({
+                  value: String(n),
+                  label: n === 1 ? '1 star' : `${n} stars`,
+                }))}
+                defaultValue={values.rating}
+              />
 
               <SwitchField
                 name="showOnHome"
                 label="Show on the home page"
                 defaultChecked={values.showOnHome}
+              />
+              <SwitchField
+                name="showAsTestimonial"
+                label="Show as a testimonial"
+                hint="Shows the comment, name and role in the Testimonials section. The comment (Text tab) is needed."
+                defaultChecked={values.showAsTestimonial}
               />
               <SwitchField
                 name="published"
