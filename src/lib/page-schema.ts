@@ -74,10 +74,11 @@ function fieldSchema(f: FieldDef): z.ZodType {
 export function buildPageSchema(def: PageDef) {
   return z.object(
     Object.fromEntries(
-      def.sections.map((s) => [
-        s.key,
-        z.object(Object.fromEntries(s.fields.map((f) => [f.name, fieldSchema(f)]))),
-      ]),
+      def.sections.map((s) => {
+        const shape = z.object(Object.fromEntries(s.fields.map((f) => [f.name, fieldSchema(f)])));
+        // a tab with no fields (for example Numbers strip) sends nothing, so it is allowed to be missing
+        return [s.key, s.fields.length === 0 ? shape.default({}) : shape];
+      }),
     ),
   );
 }

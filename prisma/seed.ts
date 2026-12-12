@@ -22,6 +22,8 @@ const PAGES = [
   { key: 'import', path: '/us-import-data' },
   { key: 'export', path: '/us-export-data' },
   { key: 'search-live-data', path: '/search-live-data' },
+  { key: 'ai-search', path: '/ai-search' },
+  { key: 'shared', path: '/shared-content' }, // not a real page: it holds content shared by many pages
   { key: 'terms-of-use', path: '/terms-of-use' },
   { key: 'privacy-policy', path: '/privacy-policy' },
   { key: 'disclaimer', path: '/disclaimer' },

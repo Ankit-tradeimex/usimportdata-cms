@@ -128,7 +128,7 @@ const HOME: PageDef = {
       key: 'hero',
       label: 'Hero',
       description:
-        'The top of the home page: heading, globe text, the numbers strip and the text below it.',
+        'The top of the home page: heading, globe text and the text below it. The numbers strip is edited in Shared content.',
       fields: [
         badge(),
         text('headingLine1', 'Heading, line 1', { max: 60, required: true }),
@@ -173,20 +173,6 @@ const HOME: PageDef = {
             },
           ],
         },
-        {
-          type: 'list',
-          name: 'stats',
-          label: 'Numbers strip',
-          hint: 'Four dark boxes under the ticker.',
-          itemLabel: 'Number',
-          max: 4,
-          fixed: true,
-          fields: [
-            number('value', 'Number'),
-            text('suffix', 'After the number', { max: 6, hint: 'For example + or k+' }),
-            text('label', 'Label', { max: 60 }),
-          ],
-        },
         area('aboutText', 'Text below the numbers', {
           max: 2500,
           hint: 'Write as many paragraphs as you need. You can add links and tables.',
@@ -224,12 +210,6 @@ const HOME: PageDef = {
           { name: 'GOLD', value: '2,389.64', change: '+0.65%', direction: 'up' },
           { name: 'OIL (WTI)', value: '81.47', change: '+1.26%', direction: 'up' },
         ],
-        stats: [
-          { value: '8', suffix: '+', label: 'Years Of Experience' },
-          { value: '10', suffix: 'k+', label: 'Clients' },
-          { value: '100', suffix: '+', label: 'Countries Covered' },
-          { value: '1', suffix: 'B+', label: 'Reports Delivered' },
-        ],
         aboutText:
           'Our detailed US import data and US export reports contain all import and export records and trade statistics of the USA. Our US Bill of Lading records for import data of the USA and trade data of USA cover all the major trade data fields such as product description, HS code, date of shipment, US exporter/importer details, quantity, port, and more. Access US port data and live US maritime data for goods trade via sea route with our exclusive B/L trade reports for the US.\n\n' +
           'Being a leading US import-export data provider and a trusted source of US trade statistics, USImportdata helps you to find profitable buyers and suppliers in the USA according to your product needs with our US importers data and US exporters data. Our live US shipment data and import-export data help you target the US market, access our filtered records, and detailed US import-export data by country, HS code, company, product, and port.\n\n' +
@@ -242,73 +222,14 @@ const HOME: PageDef = {
       key: 'search',
       label: 'Search',
       description:
-        'The two buttons that switch between the AI search and the live data search, and their example searches.',
+        'The two buttons that switch between the AI search and the live data search. The example searches are edited in Shared content.',
       fields: [
         text('aiLabel', 'AI search button', { max: 40 }),
         text('liveLabel', 'Live data search button', { max: 40 }),
-        {
-          type: 'list',
-          name: 'aiExamples',
-          label: 'AI search: typing examples',
-          itemLabel: 'Example',
-          min: 1,
-          max: 8,
-          hint: 'Typed one after another inside the empty AI search box. Any language.',
-          fields: [text('text', 'Example search', { max: 120, required: true })],
-        },
-        {
-          type: 'list',
-          name: 'aiSuggestions',
-          label: 'AI search: suggestion buttons',
-          itemLabel: 'Suggestion',
-          min: 1,
-          max: 8,
-          hint: 'The buttons under the AI search box. A click fills the box with the text.',
-          fields: [
-            text('lang', 'Language tag', {
-              max: 4,
-              hint: 'Two letters shown on the button, for example EN, HI or ES.',
-            }),
-            text('text', 'Search text', { max: 120, required: true }),
-          ],
-        },
-        {
-          type: 'list',
-          name: 'liveExamples',
-          label: 'Live search: "Try" examples',
-          itemLabel: 'Example',
-          min: 0,
-          max: 6,
-          hint: 'The buttons under the live data search. A click fills both the product and the HS code. Remove all to hide them.',
-          fields: [
-            text('product', 'Product', { max: 60, required: true }),
-            text('hs', 'HS code', { max: 10, hint: 'Digits only: 2, 4, 6, 8 or 10 digits.' }),
-          ],
-        },
       ],
       defaults: {
         aiLabel: 'AI Search',
         liveLabel: 'Search Live Data',
-        aiExamples: [
-          { text: 'Show me fish export data of Maldives with HS code' },
-          { text: 'सेब का आयात डेटा दिखाओ' },
-          { text: 'Datos de importación de café de Brasil 2025' },
-          { text: 'Top importers of electronics from China' },
-          { text: '显示印度的棉花出口数据' },
-        ],
-        aiSuggestions: [
-          { lang: 'EN', text: 'Show me fish export data of Maldives with HS code' },
-          { lang: 'EN', text: 'Who imports cotton from India in 2025?' },
-          { lang: 'HI', text: 'चावल का निर्यात डेटा दिखाओ' },
-          { lang: 'ES', text: 'Datos de importación de café de Brasil' },
-          { lang: 'ZH', text: '显示中国电子产品进口数据' },
-          { lang: 'FR', text: 'Exportations de vin vers la France' },
-        ],
-        liveExamples: [
-          { product: 'Smartphones', hs: '851713' },
-          { product: 'Cotton T-shirts', hs: '6109' },
-          { product: 'Lithium batteries', hs: '850760' },
-        ],
       },
     },
     {
@@ -628,68 +549,10 @@ const HOME: PageDef = {
     {
       key: 'ai_intelligence',
       label: 'AI Intelligence',
-      fields: [
-        badge(),
-        ...heading(),
-        area('paragraph', 'Paragraph', { max: 300, rows: 3 }),
-        {
-          type: 'list',
-          name: 'nodes',
-          label: 'Cards around the globe',
-          hint: 'Their places and icons are fixed, so the number of cards is fixed.',
-          itemLabel: 'Card',
-          max: 8,
-          fixed: true,
-          fields: [
-            text('title', 'Title', { max: 40, required: true }),
-            text('text', 'Text', { max: 60 }),
-          ],
-        },
-        text('panelTitle', 'Panel title', { max: 60 }),
-        text('liveLabel', 'Live label', { max: 20 }),
-        {
-          type: 'list',
-          name: 'stats',
-          label: 'Panel numbers',
-          hint: 'Placeholder figures. Replace them with real ones.',
-          itemLabel: 'Number',
-          max: 3,
-          fixed: true,
-          fields: [
-            text('label', 'Label', { max: 30 }),
-            number('value', 'Number', 'Decimals allowed, for example 1.2'),
-            text('suffix', 'After the number', { max: 6 }),
-          ],
-        },
-        text('pillLeft', 'Bottom bar, first part', { max: 30 }),
-        text('pillRight', 'Bottom bar, second part', { max: 40 }),
-      ],
-      defaults: {
-        badge: 'AI-Powered Trade Intelligence',
-        heading: 'One AI Platform for',
-        highlight: 'Complete US Trade Intelligence',
-        paragraph:
-          'Search, analyze and understand US trade in one place, from shipment data to buyers, suppliers and market trends.',
-        nodes: [
-          { title: 'Smart Trade Search', text: 'Search using natural language' },
-          { title: 'Buyer Discovery', text: 'Find potential US buyers' },
-          { title: 'Shipment Analysis', text: 'Understand trade shipments' },
-          { title: 'Supplier Discovery', text: 'Explore trusted suppliers' },
-          { title: 'Company Intelligence', text: 'Analyze company trade activity' },
-          { title: 'HS Code Intelligence', text: 'Get insights on HS codes' },
-          { title: 'Market Insights', text: 'Discover trends & opportunities' },
-          { title: 'AI Report Generation', text: 'Create detailed trade reports' },
-        ],
-        panelTitle: 'US Trade Analytics Overview',
-        liveLabel: 'Live Data',
-        stats: [
-          { label: 'Shipments', value: '1.2', suffix: 'K+' },
-          { label: 'Companies', value: '850', suffix: '+' },
-          { label: 'HS Codes', value: '320', suffix: '+' },
-        ],
-        pillLeft: 'One Platform',
-        pillRight: 'Complete Trade Intelligence',
-      },
+      description:
+        'The words and cards of this section are edited in Shared content (it is the same on every page). Here you only set where it sits on the home page, in the Order tab.',
+      fields: [],
+      defaults: {},
     },
     {
       key: 'as_featured',
@@ -773,7 +636,535 @@ const HOME: PageDef = {
   ],
 };
 
-export const PAGE_DEFINITIONS: Record<string, PageDef> = { home: HOME };
+/* ============================ SHARED CONTENT ============================ */
+// Content that is the SAME on every page that shows it (one place to edit, shown everywhere).
+const SHARED: PageDef = {
+  key: 'shared',
+  title: 'Shared content',
+  locked: [],
+  sections: [
+    {
+      key: 'numbers',
+      label: 'Numbers strip',
+      description:
+        'The four numbers strip (years, clients, countries, reports). Shown on the home page, About and any page that uses it.',
+      fields: [
+        {
+          type: 'list',
+          name: 'stats',
+          label: 'Numbers',
+          hint: 'Four boxes. The count-up animation runs to the number you enter.',
+          itemLabel: 'Number',
+          max: 4,
+          fixed: true,
+          fields: [
+            number('value', 'Number'),
+            text('suffix', 'After the number', { max: 6, hint: 'For example + or k+' }),
+            text('label', 'Label', { max: 60 }),
+          ],
+        },
+      ],
+      defaults: {
+        stats: [
+          { value: '8', suffix: '+', label: 'Years Of Experience' },
+          { value: '10', suffix: 'k+', label: 'Clients' },
+          { value: '100', suffix: '+', label: 'Countries Covered' },
+          { value: '1', suffix: 'B+', label: 'Reports Delivered' },
+        ],
+      },
+    },
+    {
+      key: 'ai_search',
+      label: 'AI search',
+      description:
+        'The example searches of the AI search bar. Shown on the home page and the AI Search page.',
+      fields: [
+        {
+          type: 'list',
+          name: 'aiExamples',
+          label: 'AI search: typing examples',
+          itemLabel: 'Example',
+          min: 1,
+          max: 8,
+          hint: 'Typed one after another inside the empty AI search box. Any language.',
+          fields: [text('text', 'Example search', { max: 120, required: true })],
+        },
+        {
+          type: 'list',
+          name: 'aiSuggestions',
+          label: 'AI search: suggestion buttons',
+          itemLabel: 'Suggestion',
+          min: 1,
+          max: 8,
+          hint: 'The buttons under the AI search box. A click fills the box with the text.',
+          fields: [
+            text('lang', 'Language tag', {
+              max: 4,
+              hint: 'Two letters shown on the button, for example EN, HI or ES.',
+            }),
+            text('text', 'Search text', { max: 120, required: true }),
+          ],
+        },
+      ],
+      defaults: {
+        aiExamples: [
+          { text: 'Show me fish export data of Maldives with HS code' },
+          { text: 'सेब का आयात डेटा दिखाओ' },
+          { text: 'Datos de importación de café de Brasil 2025' },
+          { text: 'Top importers of electronics from China' },
+          { text: '显示印度的棉花出口数据' },
+        ],
+        aiSuggestions: [
+          { lang: 'EN', text: 'Show me fish export data of Maldives with HS code' },
+          { lang: 'EN', text: 'Who imports cotton from India in 2025?' },
+          { lang: 'HI', text: 'चावल का निर्यात डेटा दिखाओ' },
+          { lang: 'ES', text: 'Datos de importación de café de Brasil' },
+          { lang: 'ZH', text: '显示中国电子产品进口数据' },
+          { lang: 'FR', text: 'Exportations de vin vers la France' },
+        ],
+      },
+    },
+    {
+      key: 'live_search',
+      label: 'Live search',
+      description:
+        'The "Try" examples of the live data search form. Shown on the home page and the Search Live Data page.',
+      fields: [
+        {
+          type: 'list',
+          name: 'liveExamples',
+          label: 'Live search: "Try" examples',
+          itemLabel: 'Example',
+          min: 0,
+          max: 6,
+          hint: 'The buttons under the live data search. A click fills both the product and the HS code. Remove all to hide them.',
+          fields: [
+            text('product', 'Product', { max: 60, required: true }),
+            text('hs', 'HS code', { max: 10, hint: 'Digits only: 2, 4, 6, 8 or 10 digits.' }),
+          ],
+        },
+      ],
+      defaults: {
+        liveExamples: [
+          { product: 'Smartphones', hs: '851713' },
+          { product: 'Cotton T-shirts', hs: '6109' },
+          { product: 'Lithium batteries', hs: '850760' },
+        ],
+      },
+    },
+    {
+      key: 'ai_intelligence',
+      label: 'AI Intelligence',
+      fields: [
+        badge(),
+        ...heading(),
+        area('paragraph', 'Paragraph', { max: 300, rows: 3 }),
+        {
+          type: 'list',
+          name: 'nodes',
+          label: 'Cards around the globe',
+          hint: 'Their places and icons are fixed, so the number of cards is fixed.',
+          itemLabel: 'Card',
+          max: 8,
+          fixed: true,
+          fields: [
+            text('title', 'Title', { max: 40, required: true }),
+            text('text', 'Text', { max: 60 }),
+          ],
+        },
+        text('panelTitle', 'Panel title', { max: 60 }),
+        text('liveLabel', 'Live label', { max: 20 }),
+        {
+          type: 'list',
+          name: 'stats',
+          label: 'Panel numbers',
+          hint: 'Placeholder figures. Replace them with real ones.',
+          itemLabel: 'Number',
+          max: 3,
+          fixed: true,
+          fields: [
+            text('label', 'Label', { max: 30 }),
+            number('value', 'Number', 'Decimals allowed, for example 1.2'),
+            text('suffix', 'After the number', { max: 6 }),
+          ],
+        },
+        text('pillLeft', 'Bottom bar, first part', { max: 30 }),
+        text('pillRight', 'Bottom bar, second part', { max: 40 }),
+      ],
+      defaults: {
+        badge: 'AI-Powered Trade Intelligence',
+        heading: 'One AI Platform for',
+        highlight: 'Complete US Trade Intelligence',
+        paragraph:
+          'Search, analyze and understand US trade in one place, from shipment data to buyers, suppliers and market trends.',
+        nodes: [
+          { title: 'Smart Trade Search', text: 'Search using natural language' },
+          { title: 'Buyer Discovery', text: 'Find potential US buyers' },
+          { title: 'Shipment Analysis', text: 'Understand trade shipments' },
+          { title: 'Supplier Discovery', text: 'Explore trusted suppliers' },
+          { title: 'Company Intelligence', text: 'Analyze company trade activity' },
+          { title: 'HS Code Intelligence', text: 'Get insights on HS codes' },
+          { title: 'Market Insights', text: 'Discover trends & opportunities' },
+          { title: 'AI Report Generation', text: 'Create detailed trade reports' },
+        ],
+        panelTitle: 'US Trade Analytics Overview',
+        liveLabel: 'Live Data',
+        stats: [
+          { label: 'Shipments', value: '1.2', suffix: 'K+' },
+          { label: 'Companies', value: '850', suffix: '+' },
+          { label: 'HS Codes', value: '320', suffix: '+' },
+        ],
+        pillLeft: 'One Platform',
+        pillRight: 'Complete Trade Intelligence',
+      },
+    },
+  ],
+};
+
+/* ================================ ABOUT ================================ */
+const ABOUT: PageDef = {
+  key: 'about',
+  title: 'About',
+  locked: ['hero'],
+  sections: [
+    {
+      key: 'hero',
+      label: 'Hero',
+      description:
+        'The top of the About page: heading, text, two buttons and the short check lists.',
+      fields: [
+        badge(),
+        text('titleTop', 'Heading, first part', { max: 60, required: true }),
+        text('titleAccent', 'Heading, highlighted part', {
+          max: 60,
+          hint: 'Shown in colour after the first part.',
+        }),
+        text('company', 'Company line', { max: 80 }),
+        area('text', 'Text', { max: 400 }),
+        text('primaryLabel', 'First button: text', { max: 40 }),
+        link('primaryLink', 'First button: link'),
+        text('secondaryLabel', 'Second button: text', { max: 40 }),
+        link('secondaryLink', 'Second button: link'),
+        {
+          type: 'list',
+          name: 'chips',
+          label: 'Points under the buttons',
+          itemLabel: 'Point',
+          min: 1,
+          max: 6,
+          fields: [text('text', 'Text', { max: 50, required: true })],
+        },
+        {
+          type: 'list',
+          name: 'insights',
+          label: 'Points inside the picture card',
+          itemLabel: 'Point',
+          min: 1,
+          max: 5,
+          hint: 'The check list on the card to the right of the heading.',
+          fields: [text('text', 'Text', { max: 50, required: true })],
+        },
+      ],
+      defaults: {
+        badge: 'About Us',
+        titleTop: 'Your Gateway to',
+        titleAccent: 'US Trade Data',
+        company: 'TradeImeX ® Info Solution Pvt. Ltd.',
+        text: 'As an exclusive product of TradeImeX, USimportdata is a leading US trade data-providing platform, imparting comprehensive US import-export data to clients globally.',
+        primaryLabel: 'Explore the data',
+        primaryLink: '/us-import-data',
+        secondaryLabel: 'Contact us',
+        secondaryLink: '/contact-us',
+        chips: [
+          {
+            text: 'US importers & exporters',
+          },
+          {
+            text: 'Market tendencies',
+          },
+          {
+            text: 'Competitor history',
+          },
+        ],
+        insights: [
+          {
+            text: 'US market tendencies',
+          },
+          {
+            text: 'Purchaser conduct',
+          },
+          {
+            text: 'Competitor history',
+          },
+        ],
+      },
+    },
+    {
+      key: 'our_story',
+      label: 'Our story',
+      description: 'The heading with the quote, and the three story steps.',
+      fields: [
+        text('eyebrow', 'Small label', { max: 40 }),
+        text('title', 'Heading', { max: 60, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 60 }),
+        { type: 'textarea', name: 'quote', label: 'Quote', max: 300, rows: 3 },
+        { type: 'textarea', name: 'closing', label: 'Closing sentence', max: 300, rows: 3 },
+        {
+          type: 'list',
+          name: 'chapters',
+          label: 'Story steps',
+          itemLabel: 'Step',
+          hint: 'Their icons and order are fixed, so the number of steps is fixed.',
+          max: 3,
+          fixed: true,
+          fields: [
+            text('label', 'Step name', { max: 40, required: true }),
+            area('text', 'Text', { max: 400 }),
+          ],
+        },
+      ],
+      defaults: {
+        eyebrow: 'Our story',
+        title: 'Why we built',
+        accent: 'USimportdata',
+        quote:
+          'In the fast-paced world of international trade, staying ahead of the competition is important for businesses to thrive and grow.',
+        closing:
+          'Look no further than USimportdata in case you’re an aspiring or seasoned dealer or trader trying to enter the enormous United States marketplace.',
+        chapters: [
+          {
+            label: 'The need',
+            text: 'Due to the ever-changing marketplace dynamics and global trade regulations, gaining access to correct and updated US trade data is important for making informed business choices. This is where USimportdata, your trusted US trade data provider, is available.',
+          },
+          {
+            label: 'What we do',
+            text: 'By collating and analyzing facts from various assets, USimportdata gives valuable insights into the US market tendencies, purchaser conduct, and competitor history.',
+          },
+          {
+            label: 'What you discover',
+            text: 'With our US trade data, discover specific insights and forecasts of the leading goods imported and exported from the USA and the pinnacle US importers, exporters, and companies.',
+          },
+        ],
+      },
+    },
+    {
+      key: 'numbers',
+      label: 'Numbers strip',
+      description:
+        'The numbers strip between the story and Who we are. It is the same strip as on the Home page, so it is edited in Shared Content. Use the Order tab to move or hide it.',
+      fields: [],
+      defaults: {},
+    },
+    {
+      key: 'who_we_are',
+      label: 'Who we are',
+      description: 'The heading, the years box, the intro and the three offering cards.',
+      fields: [
+        text('title', 'Heading', { max: 60, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 60 }),
+        area('intro', 'Intro', { max: 900 }),
+        text('yearsValue', 'Years box: number', { max: 10 }),
+        text('yearsLabel', 'Years box: label', { max: 40 }),
+        text('yearsNote', 'Years box: small line', { max: 40 }),
+        {
+          type: 'list',
+          name: 'offerings',
+          label: 'Offering cards',
+          itemLabel: 'Card',
+          hint: 'Their icons are fixed, so the number of cards is fixed.',
+          max: 3,
+          fixed: true,
+          fields: [
+            text('title', 'Title', { max: 60, required: true }),
+            area('text', 'Text', { max: 600 }),
+          ],
+        },
+      ],
+      defaults: {
+        title: 'Who We Are and',
+        accent: 'What We Do',
+        intro:
+          'USimportdata is a renowned and dependable provider of US import-export data, providing complete and actual-time insights into the USA market. With 7+ years of experience within the industry, we’ve established ourselves as a trusted source of trade data for groups of all sizes, from small agencies to multinational agencies. At USimportdata, we apprehend the importance of data-pushed choice-making in the ultra-modern competitive commercial enterprise landscape. Our platform offers an extensive variety of offerings to help businesses navigate the complexities of the US trade, which include:',
+        yearsValue: '8+',
+        yearsLabel: 'Years of experience',
+        yearsNote: 'in US trade data',
+        offerings: [
+          {
+            title: 'Accurate US Trade Data Analysis',
+            text: 'Our team of experts compiles and analyzes vast amounts of US import-export data from various reliable sources to provide our clients with accurate and actionable insights. Whether you need information on market trends, competitor analysis, or regulatory changes, USimportdata has got you covered. With USimportdata, you will get hassle-free and easy access to accurate US trade data.',
+          },
+          {
+            title: 'Personalized Data',
+            text: 'We are aware that each business has different demands and specifications in the US. That’s why we offer personalized data tailored to your US market, industry, and business goals. Our reports are easy to understand, visually engaging, and packed with valuable insights to help you make informed decisions. Our personalized US trade data helps you thrive in your business with confidence.',
+          },
+          {
+            title: 'Immediate results',
+            text: 'Time is of the essence in the hectic world of global trade. With USimportdata, you can access quick updates on US trade data, market trends, and regulatory changes to stay ahead of the curve. Our platform is constantly updated with the latest information, ensuring that you always have the most current US import-export information at your fingertips.',
+          },
+        ],
+      },
+    },
+    {
+      key: 'why_choose',
+      label: 'Why choose us',
+      description: 'The heading, the intro and the four tabs.',
+      fields: [
+        text('title', 'Heading', { max: 80, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 80 }),
+        area('intro', 'Intro', { max: 500 }),
+        {
+          type: 'list',
+          name: 'tabs',
+          label: 'Tabs',
+          itemLabel: 'Tab',
+          hint: 'Their icons are fixed, so the number of tabs is fixed.',
+          max: 4,
+          fixed: true,
+          fields: [
+            text('label', 'Tab name', { max: 50, required: true }),
+            area('text', 'Text', { max: 500 }),
+          ],
+        },
+      ],
+      defaults: {
+        title: 'What makes USimportdata the',
+        accent: 'best option for US trade data?',
+        intro:
+          'When it comes to choosing a US trade data provider, there are several reasons why USimportdata stands out from the competition. USimportdata is unique in many ways as your go-to platform for acquiring US trade data with many assets included for a user-friendly experience:',
+        tabs: [
+          {
+            label: 'Reliability And Accuracy',
+            text: 'At USimportdata, we pride ourselves on the accuracy and reliability of our US trade data. Our team works tirelessly to ensure that our clients receive the most up-to-date and reliable information available, allowing them to make informed decisions with confidence.',
+          },
+          {
+            label: 'Detailed Information',
+            text: 'We offer detailed information on the US market, including detailed information on imports, exports, tariffs, trade partners, and more. With USimportdata, you can access a wealth of data to gain a deep understanding of the market landscape and identify new growth opportunities.',
+          },
+          {
+            label: 'User-Friendly Platform',
+            text: 'Our platform is designed with the user in mind, making it easy to navigate and access the information you need quickly and efficiently. The USimportdata user-friendly interface makes it easy to find the US trade data you need to make informed decisions.',
+          },
+          {
+            label: 'Market Analysis and Insights',
+            text: 'At USimportdata, we provide market insights and analysis as per your requirements for US trade data, helping businesses understand the US market trends, identify opportunities, and make strategic decisions.',
+          },
+        ],
+      },
+    },
+    {
+      key: 'vision',
+      label: 'Vision',
+      description: 'The dark box with the Contact button, and the vision with its four cards.',
+      fields: [
+        text('situationTitle', 'Dark box: heading', { max: 80, required: true }),
+        text('situationAccent', 'Dark box: highlighted part', { max: 60 }),
+        area('situationText', 'Dark box: text', { max: 900 }),
+        text('ctaLabel', 'Dark box: button text', { max: 40 }),
+        link('ctaLink', 'Dark box: button link'),
+        text('visionTitle', 'Vision: heading', { max: 80, required: true }),
+        text('visionAccent', 'Vision: highlighted part', { max: 60 }),
+        area('visionText', 'Vision: text', { max: 700 }),
+        text('orbitLabel', 'Centre of the circle', { max: 20 }),
+        {
+          type: 'list',
+          name: 'pillars',
+          label: 'Vision cards',
+          itemLabel: 'Card',
+          hint: 'Their icons are fixed, so the number of cards is fixed.',
+          max: 4,
+          fixed: true,
+          fields: [
+            text('title', 'Title', { max: 60, required: true }),
+            area('text', 'Text', { max: 400 }),
+          ],
+        },
+      ],
+      defaults: {
+        situationTitle: 'Illustrating the present situation of',
+        situationAccent: 'the US trade',
+        situationText:
+          'If you’re equipped to take your enterprise to the next degree with accurate and dependable US trade data, then look no further than USimportdata. With our comprehensive services, customized reviews, and actual-time updates, we are here to aid your enterprise every step of the way. Contact us to know how USimportdata can help you attain your US trade desires. Our know-how permits you to get entry to the most accurate and current US trade data, US trade market developments, and import-export data. Remember, when it comes to trade data, accuracy, and reliability matter – choose USimportdata for all your US trade data needs!',
+        ctaLabel: 'Contact us',
+        ctaLink: '/contact-us',
+        visionTitle: 'The vision of USimportdata',
+        visionAccent: 'for US trade data',
+        visionText:
+          'USimportdata is at the forefront of providing US import-export data to businesses around the world. This information empowers agencies to make strategic choices, optimize supply chains, and identify new growth possibilities. At USimportdata, our vision is simple: to be the most precise and best US trade data provider company. We are dedicated to excellence in the whole lot we do, from the accuracy of our information to the satisfaction of our customer support.',
+        orbitLabel: 'Our vision',
+        pillars: [
+          {
+            title: 'Building Long-Term Relationships',
+            text: 'At USimportdata, we are not just a US data provider. We are committed to building long-term relationships with our clients, offering personalized support and guidance to them.',
+          },
+          {
+            title: 'Driving Innovation and Growth',
+            text: 'We believe that access to high-quality trade data is essential for driving innovation and growth. By arming businesses with the information.',
+          },
+          {
+            title: 'Empowering Businesses in the US',
+            text: 'Our vision at USimportdata is to empower US businesses by providing them with the tools and insights they need to thrive in the global marketplace.',
+          },
+          {
+            title: 'Trust in US data presentation',
+            text: 'Our vision of transparency is evident in how we present our data. We strive to make our US trade reports easy to understand, so users can quickly find the information they need.',
+          },
+        ],
+      },
+    },
+    {
+      key: 'commitment',
+      label: 'Commitment',
+      description: 'The heading, the text and the four cards.',
+      fields: [
+        text('title', 'Heading', { max: 80, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 60 }),
+        area('text', 'Text', { max: 900 }),
+        {
+          type: 'list',
+          name: 'pillars',
+          label: 'Cards',
+          itemLabel: 'Card',
+          hint: 'Their icons and colours are fixed, so the number of cards is fixed.',
+          max: 4,
+          fixed: true,
+          fields: [
+            text('title', 'Title', { max: 40, required: true }),
+            area('text', 'Text', { max: 400 }),
+          ],
+        },
+      ],
+      defaults: {
+        title: 'The commitment of USimportdata',
+        accent: 'to US trade data',
+        text: 'At USimportdata, we are devoted to excellence in everything we do. This commitment is meditated within the excellence of our US trade data, the reliability of our platform, and the extent of the data details we offer to our clients. USimportdata is the leading US trade data provider - we’re a trusted partner in supporting our clients navigate the complexities of US trade. Our determination to accuracy, reliability, and excellence sets us apart from the opposition and permits our customers to make knowledgeable selections with confidence.',
+        pillars: [
+          {
+            title: 'Accuracy',
+            text: 'Our US trade data is sourced directly from customs authorities, ensuring that you receive the most reliable information available.',
+          },
+          {
+            title: 'Timeliness',
+            text: 'We update our database in real-time, so you can access the latest trade data whenever you need it.',
+          },
+          {
+            title: 'Customization',
+            text: 'We offer customized data solutions to meet your specific business needs, giving you the flexibility to focus on what matters most',
+          },
+          {
+            title: 'Expertise',
+            text: 'Our team of data analysts and industry experts are here to help you understand the numbers and provide valuable insights into the USA market trends and opportunities.',
+          },
+        ],
+      },
+    },
+  ],
+};
+
+export const PAGE_DEFINITIONS: Record<string, PageDef> = {
+  home: HOME,
+  about: ABOUT,
+  shared: SHARED,
+};
 
 /* ---------- helpers ---------- */
 type Stored = Record<string, unknown> | null | undefined;

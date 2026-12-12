@@ -10,6 +10,7 @@ import {
   ImageIcon,
   Inbox,
   Info,
+  Layers,
   LayoutDashboard,
   LayoutTemplate,
   ListTree,
@@ -46,6 +47,7 @@ export const NAV: NavGroup[] = [
       { label: 'Import Page', href: '/pages/import', icon: ArrowDownToLine, ready: true },
       { label: 'Export Page', href: '/pages/export', icon: ArrowUpFromLine, ready: true },
       { label: 'Search Live', href: '/pages/search-live', icon: Search, ready: true },
+      { label: 'Shared Content', href: '/pages/shared', icon: Layers, ready: true },
     ],
   },
   {
