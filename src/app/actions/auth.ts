@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { PROOF_COOKIE, SESSION_COOKIE } from '@/lib/constants';
+import { PROOF_COOKIE, SESSION_COOKIE, clearCookie } from '@/lib/constants';
 import { db } from '@/lib/db';
 import { writeAudit } from '@/lib/audit';
 import { createSession, destroySession, getCurrentUser } from '@/lib/session';
@@ -102,7 +102,7 @@ export async function logoutAction() {
 */
 export async function leaveAction() {
   const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
-  jar.delete(PROOF_COOKIE);
+  clearCookie(jar, SESSION_COOKIE);
+  clearCookie(jar, PROOF_COOKIE);
   redirect('/login');
 }

@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { db } from '@/lib/db';
 import { getRequestMeta } from '@/lib/audit';
 
-import { PROOF_COOKIE, SESSION_COOKIE } from '@/lib/constants';
+import { COOKIE_FLAGS, PROOF_COOKIE, SESSION_COOKIE, clearCookie } from '@/lib/constants';
 import { deviceProofRequired, hashToken, isProofValid } from '@/lib/device';
 
 /*
@@ -74,10 +74,7 @@ export async function createSession(userId: number) {
 
   // the cookie ends together with the session
   (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
+    ...COOKIE_FLAGS,
     maxAge: SESSION_HOURS * 60 * 60,
   });
 }
@@ -174,6 +171,6 @@ export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
-  jar.delete(SESSION_COOKIE);
-  jar.delete(PROOF_COOKIE);
+  clearCookie(jar, SESSION_COOKIE);
+  clearCookie(jar, PROOF_COOKIE);
 }

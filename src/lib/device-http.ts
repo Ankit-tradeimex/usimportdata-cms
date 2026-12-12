@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { PROOF_COOKIE } from '@/lib/constants';
+import { COOKIE_FLAGS, PROOF_COOKIE } from '@/lib/constants';
 import { makeProof } from '@/lib/device';
 
 // answers of the /api/device/* endpoints are never cached
@@ -20,14 +20,11 @@ export function sameOrigin(request: Request) {
   }
 }
 
-// the three-minute proof cookie
+// the 45-second proof cookie
 export async function setProofCookie(tokenHash: string) {
   const proof = makeProof(tokenHash);
   (await cookies()).set(PROOF_COOKIE, proof.value, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
+    ...COOKIE_FLAGS,
     maxAge: proof.maxAge,
   });
 }
