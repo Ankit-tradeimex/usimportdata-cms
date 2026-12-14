@@ -28,26 +28,10 @@ const PAGES = [
   { key: 'privacy-policy', path: '/privacy-policy' },
   { key: 'disclaimer', path: '/disclaimer' },
 ];
-const LEGAL_PAGES = ['terms-of-use', 'privacy-policy', 'disclaimer'];
 
 async function seedSite(adminEmail: string) {
   for (const p of PAGES) {
     const page = await db.page.upsert({ where: { key: p.key }, update: {}, create: p });
-    // a legal page has one section holding its text
-    if (LEGAL_PAGES.includes(p.key)) {
-      await db.section.upsert({
-        where: { pageId_key_locale: { pageId: page.id, key: 'content', locale: 'en' } },
-        update: {},
-        create: {
-          pageId: page.id,
-          key: 'content',
-          locale: 'en',
-          type: 'legal',
-          order: 1,
-          content: { title: '', effectiveDate: null, intro: '', body: '' },
-        },
-      });
-    }
   }
 
   await db.setting.upsert({

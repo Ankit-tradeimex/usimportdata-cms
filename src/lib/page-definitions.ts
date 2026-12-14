@@ -818,8 +818,90 @@ const SHARED: PageDef = {
         pillRight: 'Complete Trade Intelligence',
       },
     },
+    {
+      key: 'legal_box',
+      label: 'Legal pages box',
+      description:
+        'The "Questions about this page?" box at the bottom of Terms of Use, Privacy Policy and Disclaimer.',
+      fields: [
+        text('heading', 'Heading', { max: 80, required: true }),
+        { type: 'textarea', name: 'text', label: 'Text', max: 300, rows: 3 },
+        text('buttonLabel', 'Button text', { max: 40 }),
+        link('buttonLink', 'Button link'),
+      ],
+      defaults: {
+        heading: 'Questions about this page?',
+        text: 'Our team is happy to explain anything on this page. Send us a message and we will get back to you.',
+        buttonLabel: 'Contact Us',
+        buttonLink: '/contact-us',
+      },
+    },
   ],
 };
+
+/* ============================== LEGAL PAGES ============================== */
+// Terms of Use, Privacy Policy and Disclaimer share one layout: a title, an intro, a date and one long text.
+const legalPage = (key: string, title: string, defaults: Record<string, unknown>): PageDef => ({
+  key,
+  title,
+  locked: ['content'],
+  sections: [
+    {
+      key: 'content',
+      label: 'Content',
+      description:
+        'The title, intro, date and full text of this page. The table of contents and the reading time are made from the headings, so use Heading 2 for each main part and Heading 3 for sub-parts.',
+      fields: [
+        text('title', 'Page title', { max: 80, required: true }),
+        {
+          type: 'textarea',
+          name: 'description',
+          label: 'Intro',
+          max: 300,
+          rows: 3,
+          hint: 'Shown under the title.',
+        },
+        text('updatedAt', 'Last updated date', {
+          max: 10,
+          hint: 'Year-month-day, for example 2026-11-23.',
+        }),
+        {
+          type: 'richtext',
+          name: 'content',
+          label: 'Text',
+          max: 60000,
+          hint: 'The full text of the page.',
+        },
+      ],
+      defaults,
+    },
+  ],
+});
+
+const TERMS_OF_USE = legalPage('terms-of-use', 'Terms of Use', {
+  title: 'Terms of Use',
+  description: 'The rules for using the USImportdata website and its trade data.',
+  updatedAt: '2026-11-23',
+  content:
+    '<h2>Acceptance of Terms</h2>\n<p>By visiting or using this website you agree to these Terms of Use. If you do not agree, please do not use the website.</p>\n\n<h2>Use of the Website and Data</h2>\n<p>USImportdata is an exclusive product of TradeImeX. The website and its data are provided for your own business use. You agree to:</p>\n<ul>\n  <li>use the website only for lawful purposes;</li>\n  <li>not copy, resell or republish our data without written permission;</li>\n  <li>not try to break, overload or gain unauthorised access to the website.</li>\n</ul>\n\n<h2>Accounts and Access</h2>\n<p>Some features are available only in the dashboard after you sign up. You are responsible for keeping your login details safe and for everything done under your account.</p>\n\n<h2>Intellectual Property</h2>\n<p>The design, text, logos and data on this website belong to TradeImeX or its licensors. Nothing here gives you ownership of them.</p>\n\n<h2>Third-Party Links</h2>\n<p>Our pages may link to websites that we do not control. We are not responsible for their content or their policies.</p>\n\n<h2>Limitation of Liability</h2>\n<p>We work to keep the website available and the data accurate, but we provide them as they are. To the extent the law allows, we are not liable for losses that come from using the website or relying on its data.</p>\n\n<h2>Changes to These Terms</h2>\n<p>We may update these terms from time to time. The date at the top of this page shows when they were last changed.</p>\n\n<h2>Contact Us</h2>\n<p>If you have questions about these terms, please use our <a href="/contact-us">contact page</a>.</p>',
+});
+
+const PRIVACY_POLICY = legalPage('privacy-policy', 'Privacy Policy', {
+  title: 'Privacy Policy',
+  description:
+    'What information USImportdata collects, why we collect it and the choices you have.',
+  updatedAt: '2026-11-23',
+  content:
+    '<h2>Information We Collect</h2>\n<p>We collect the information you give us and some information that is collected automatically.</p>\n<h3>Information you give us</h3>\n<ul>\n  <li>Your name, business email address, company and phone number when you contact us or sign up.</li>\n  <li>The message you send through our forms.</li>\n</ul>\n<h3>Information collected automatically</h3>\n<ul>\n  <li>Technical details such as browser type, device and pages visited.</li>\n  <li>Cookies and similar technologies (see below).</li>\n</ul>\n\n<h2>How We Use Information</h2>\n<p>We use your information to answer your requests, provide and improve our services, keep the website secure, and send you updates you have asked for.</p>\n\n<h2>Cookies and Tracking</h2>\n<p>Cookies help the website work and help us understand how it is used. You can control cookies in your browser settings, but some features may not work without them.</p>\n\n<h2>Sharing of Information</h2>\n<p>We do not sell your personal information. We may share it with service providers who help us run the website, or when the law requires it.</p>\n\n<h2>Data Retention</h2>\n<p>We keep your information only as long as we need it for the purposes above, or as long as the law requires.</p>\n\n<h2>Your Choices</h2>\n<p>You may ask to see, correct or delete the personal information we hold about you, or ask us to stop sending you messages.</p>\n\n<h2>Security</h2>\n<p>We use reasonable measures to protect your information. No method of sending or storing data is completely secure, so we cannot promise absolute security.</p>\n\n<h2>Changes to This Policy</h2>\n<p>We may update this policy from time to time. The date at the top of this page shows when it was last changed.</p>\n\n<h2>Contact Us</h2>\n<p>For any privacy question, please use our <a href="/contact-us">contact page</a>.</p>',
+});
+
+const DISCLAIMER = legalPage('disclaimer', 'Disclaimer', {
+  title: 'Disclaimer',
+  description: 'Important notes about the information and trade data shown on USImportdata.',
+  updatedAt: '2026-11-23',
+  content:
+    '<h2>General Information</h2>\n<p>The information on this website is for general information only. It is not a promise or a guarantee of any result.</p>\n\n<h2>Data Accuracy</h2>\n<p>Our trade data comes from public and commercial sources such as shipping and customs records. We work to keep it correct and current, but records can be incomplete, delayed or changed by the source. We do not guarantee that the data is free from errors.</p>\n\n<h2>No Professional Advice</h2>\n<p>Nothing on this website is legal, financial, tax or investment advice. Please check the data yourself and speak to a qualified professional before you make business decisions.</p>\n\n<h2>Sample Data</h2>\n<p>Some pages show sample or preview records so you can see how our data looks. Sample records may not reflect real shipments.</p>\n\n<h2>Third-Party Content and Links</h2>\n<p>We are not responsible for the content, accuracy or policies of other websites that we link to.</p>\n\n<h2>Limitation of Liability</h2>\n<p>To the extent the law allows, USImportdata and TradeImeX are not liable for any loss or damage that comes from using this website or relying on its content.</p>\n\n<h2>Contact Us</h2>\n<p>If you think something on the website is wrong, please tell us through our <a href="/contact-us">contact page</a>.</p>',
+});
 
 /* ================================ ABOUT ================================ */
 const ABOUT: PageDef = {
@@ -963,9 +1045,10 @@ const ABOUT: PageDef = {
         text('title', 'Heading', { max: 60, required: true }),
         text('accent', 'Highlighted part of the heading', { max: 60 }),
         area('intro', 'Intro', { max: 900 }),
-        text('yearsValue', 'Years box: number', { max: 10 }),
-        text('yearsLabel', 'Years box: label', { max: 40 }),
-        text('yearsNote', 'Years box: small line', { max: 40 }),
+        text('yearsNote', 'Years box: small line', {
+          max: 40,
+          hint: 'The number and label of the years box come from Shared Content -> Numbers strip (first box).',
+        }),
         {
           type: 'list',
           name: 'offerings',
@@ -985,8 +1068,6 @@ const ABOUT: PageDef = {
         accent: 'What We Do',
         intro:
           'USimportdata is a renowned and dependable provider of US import-export data, providing complete and actual-time insights into the USA market. With 7+ years of experience within the industry, we’ve established ourselves as a trusted source of trade data for groups of all sizes, from small agencies to multinational agencies. At USimportdata, we apprehend the importance of data-pushed choice-making in the ultra-modern competitive commercial enterprise landscape. Our platform offers an extensive variety of offerings to help businesses navigate the complexities of the US trade, which include:',
-        yearsValue: '8+',
-        yearsLabel: 'Years of experience',
         yearsNote: 'in US trade data',
         offerings: [
           {
@@ -1160,10 +1241,426 @@ const ABOUT: PageDef = {
   ],
 };
 
+/* ================================ CLIENTS ================================ */
+const CLIENTS: PageDef = {
+  key: 'clients',
+  title: 'Clients',
+  locked: ['hero'],
+  sections: [
+    {
+      key: 'hero',
+      label: 'Hero',
+      description:
+        'The top of the Clients page. The names circling in the picture are your clients from Happy Clients, and the big number is the second box of the Numbers strip in Shared Content.',
+      fields: [
+        badge(),
+        text('titleTop', 'Heading, first part', { max: 80, required: true }),
+        text('titleAccent', 'Heading, highlighted part', {
+          max: 80,
+          hint: 'Shown in colour after the first part.',
+        }),
+        area('text', 'Text', { max: 500 }),
+        text('primaryLabel', 'First button: text', { max: 40 }),
+        link('primaryLink', 'First button: link'),
+        text('secondaryLabel', 'Second button: text', { max: 40 }),
+        link('secondaryLink', 'Second button: link'),
+        {
+          type: 'list',
+          name: 'points',
+          label: 'Points under the buttons',
+          itemLabel: 'Point',
+          min: 1,
+          max: 6,
+          fields: [text('text', 'Text', { max: 80, required: true })],
+        },
+        text('statLabel', 'Label under the big number', { max: 40 }),
+      ],
+      defaults: {
+        badge: 'Our Clients',
+        titleTop: 'Empowering Businesses with',
+        titleAccent: 'Accurate and Actionable US Trade Data',
+        text: 'USImportdata has been a trusted name as a US trade data provider, in the field of US trade intelligence, transforming how companies access and interpret import–export data. We empower organizations and companies with the insights they need to make informed, strategic decisions in one of the world’s most dynamic markets.',
+        primaryLabel: 'Explore the data',
+        primaryLink: '/us-import-data',
+        secondaryLabel: 'Contact us',
+        secondaryLink: '/contact-us',
+        points: [
+          {
+            text: 'Importers & exporters',
+          },
+          {
+            text: 'Manufacturing & retail',
+          },
+          {
+            text: 'Consumer electronics & market research',
+          },
+        ],
+        statLabel: 'clients globally',
+      },
+    },
+    {
+      key: 'expertise',
+      label: 'Expertise',
+      description:
+        'The small pill, the heading, the paragraph that lights up while scrolling, and the two groups of tags.',
+      fields: [
+        text('pillLabel', 'Pill: text', { max: 60 }),
+        link('pillLink', 'Pill: link'),
+        text('title', 'Heading', { max: 80, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 80 }),
+        {
+          type: 'textarea',
+          name: 'paragraph',
+          label: 'Paragraph',
+          max: 1800,
+          rows: 8,
+          hint: 'Plain text, because the words light up one by one. Put two stars on each side of words to highlight them, for example **clear, actionable insights**.',
+        },
+        text('group1Title', 'First group: title', { max: 60 }),
+        {
+          type: 'list',
+          name: 'group1Items',
+          label: 'First group: tags',
+          itemLabel: 'Tag',
+          min: 1,
+          max: 8,
+          fields: [text('text', 'Text', { max: 80, required: true })],
+        },
+        text('group2Title', 'Second group: title', { max: 60 }),
+        {
+          type: 'list',
+          name: 'group2Items',
+          label: 'Second group: tags',
+          itemLabel: 'Tag',
+          min: 1,
+          max: 8,
+          fields: [text('text', 'Text', { max: 80, required: true })],
+        },
+      ],
+      defaults: {
+        pillLabel: 'Get Our Latest Updates',
+        pillLink: '/blogs',
+        title: 'Unmatched Expertise in',
+        accent: 'US Trade Data',
+        paragraph:
+          'With years of experience and a deep understanding of international trade flows, **USImportdata** has become a key trade data provider for businesses navigating the complexities of the US import–export ecosystem. Our data covers millions of trade records across product categories, helping clients identify market trends, supplier performance, demand patterns, and competitor activity. Whether it’s understanding HS codes, monitoring shipment volumes, or assessing trade dynamics across regions, USImportdata provides **clear, actionable insights** with our database that power confident business decisions. We help clients overcome common challenges in US trade, from identifying reliable buyers and suppliers to tracking price movements and analyzing market potential.',
+        group1Title: 'Our data helps you identify',
+        group1Items: [
+          {
+            text: 'Market trends',
+          },
+          {
+            text: 'Supplier performance',
+          },
+          {
+            text: 'Demand patterns',
+          },
+          {
+            text: 'Competitor activity',
+          },
+        ],
+        group2Title: 'Challenges we help you overcome',
+        group2Items: [
+          {
+            text: 'Identifying reliable buyers and suppliers',
+          },
+          {
+            text: 'Tracking price movements',
+          },
+          {
+            text: 'Analyzing market potential',
+          },
+        ],
+      },
+    },
+    {
+      key: 'network',
+      label: 'Client network',
+      description:
+        'The heading, text and number on the left. The logo tiles on the right are the clients of Happy Clients, so there is nothing to upload here.',
+      fields: [
+        text('title', 'Heading', { max: 60, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 60 }),
+        area('text', 'Text', { max: 700 }),
+        text('lead', 'Line above the logos', { max: 80 }),
+        text('statLabel', 'Label under the big number', {
+          max: 40,
+          hint: 'The number itself is the second box of the Numbers strip in Shared Content.',
+        }),
+        text('ctaLabel', 'Link text', { max: 60 }),
+        link('ctaLink', 'Link'),
+        text('moreLabel', 'Last tile text', { max: 40 }),
+      ],
+      defaults: {
+        title: 'A Growing',
+        accent: 'Client Network',
+        text: 'USImportdata takes pride in its diverse and expanding client base across the United States and worldwide. With more than 10,000 active users, our trade database platform supports companies of all sizes, from startups exploring new markets to multinational corporations managing complex import–export trade. Our extensive network is proof of our commitment to data accuracy, service quality, and client success.',
+        lead: 'Some of our esteemed clients include:',
+        statLabel: 'active users',
+        ctaLabel: 'Join them: contact us',
+        ctaLink: '/contact-us',
+        moreLabel: 'and many more',
+      },
+    },
+    {
+      key: 'supports',
+      label: 'Supports businesses',
+      description: 'The heading and the four cards that stack while scrolling.',
+      fields: [
+        text('title', 'Heading, first part', { max: 60, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 60 }),
+        text('titleEnd', 'Heading, last part', { max: 40 }),
+        {
+          type: 'list',
+          name: 'items',
+          label: 'Cards',
+          itemLabel: 'Card',
+          hint: 'Their pictures and colours are fixed, so the number of cards is fixed.',
+          max: 4,
+          fixed: true,
+          fields: [
+            text('tag', 'Small tag', { max: 40 }),
+            text('title', 'Title', { max: 80, required: true }),
+            area('text', 'Text', { max: 600 }),
+            {
+              type: 'textarea',
+              name: 'points',
+              label: 'Points',
+              max: 300,
+              rows: 4,
+              hint: 'One point per line.',
+            },
+          ],
+        },
+      ],
+      defaults: {
+        title: 'How USImportdata',
+        accent: 'Supports Businesses',
+        titleEnd: 'in the US?',
+        items: [
+          {
+            tag: 'Businesses',
+            title: 'For Small and Growing Businesses',
+            text: 'Accurate US trade data gives small businesses the edge to identify new buyers, analyze competitors, and find profitable product categories. USImportdata helps these businesses discover untapped opportunities and make data-backed decisions to expand confidently in the US and beyond.',
+            points: 'Identify new buyers\nAnalyze competitors\nFind profitable product categories',
+          },
+          {
+            tag: 'Supply Chains',
+            title: 'For Large Corporations and Global Brands',
+            text: 'Enterprises rely on USImportdata’s database to monitor trade volumes, track partner activity, and assess trade data in real time. Our trade database enables corporations to refine sourcing strategies, benchmark against competitors, and improve overall market visibility.',
+            points: 'Monitor trade volumes\nTrack partner activity\nBenchmark against competitors',
+          },
+          {
+            tag: 'Consumer Trends',
+            title: 'For Retailers and Distributors',
+            text: 'Retailers use our US import–export data to stay on top of consumer demand trends, monitor product flow, and anticipate changes in market behavior. USImportdata equips retail companies with a clear understanding of what’s moving, where, and at what trade volume or quantity, ensuring they stay one step ahead.',
+            points:
+              'Follow consumer demand trends\nMonitor product flow\nSee trade volume and quantity',
+          },
+          {
+            tag: 'Market Research Firms',
+            title: 'For Market Researchers and Analysts',
+            text: 'Research firms, financial analysts, and consultancies depend on our verified trade data to uncover patterns, validate insights, and forecast trade performance across sectors. We provide the reliable foundation behind data-driven research and market intelligence reports.',
+            points: 'Uncover patterns\nValidate insights\nForecast trade performance',
+          },
+        ],
+      },
+    },
+    {
+      key: 'quality',
+      label: 'Quality',
+      description: 'The heading, the statement, the three reasons and the closing banner.',
+      fields: [
+        text('title', 'Heading', { max: 80, required: true }),
+        text('accent', 'Highlighted part of the heading', { max: 80 }),
+        area('intro', 'Statement', {
+          max: 700,
+          hint: 'Use bold for the words you want to stand out.',
+        }),
+        text('lead', 'Line above the reasons', { max: 80 }),
+        {
+          type: 'list',
+          name: 'reasons',
+          label: 'Reasons',
+          itemLabel: 'Reason',
+          hint: 'Their icons are fixed, so the number of reasons is fixed.',
+          max: 3,
+          fixed: true,
+          fields: [
+            text('label', 'Name', { max: 40, required: true }),
+            { type: 'textarea', name: 'text', label: 'Text', max: 250, rows: 3 },
+          ],
+        },
+        area('closing', 'Closing banner text', {
+          max: 500,
+          hint: 'Use bold for the words you want to stand out.',
+        }),
+      ],
+      defaults: {
+        title: 'Commitment to Quality and',
+        accent: 'Client Satisfaction',
+        intro:
+          '<p>At <strong>USImportdata</strong>, we combine advanced data technology with trade expertise to deliver <strong>100% verified and up-to-date US import–export data</strong>. We work hard for our clients by combining technological expertise with economic sense to ensure that our US trade database is accurate and updated in every manner. Our main goal is always to satisfy our customers and clients with our US import-export data, and we put a lot of effort into doing so.</p>',
+        lead: 'Our clients trust us for three key reasons:',
+        closing:
+          '<p>With a client-first approach and track record of excellence in data-providing, <strong>USImportdata</strong> stands as a <strong>global leader in providing the US trade database</strong>, helping businesses leverage real data to capture real opportunities.</p>',
+        reasons: [
+          {
+            label: 'Accuracy',
+            text: 'Every dataset is verified and updated regularly to ensure reliability.',
+          },
+          {
+            label: 'Affordability',
+            text: 'We provide comprehensive trade intelligence & database at reasonable pricing.',
+          },
+          {
+            label: 'Support',
+            text: 'Our responsive customer team ensures that every client gets timely assistance and tailored solutions.',
+          },
+        ],
+      },
+    },
+  ],
+};
+// Only the words of the /as-featured page. The publications and their texts come from the As Featured module.
+const AS_FEATURED: PageDef = {
+  key: 'as-featured',
+  title: 'As Featured',
+  locked: ['hero'],
+  sections: [
+    {
+      key: 'hero',
+      label: 'Hero',
+      description:
+        'The top of the As Featured page. The intro paragraph is the one of Home -> As Featured, so it is edited there.',
+      fields: [
+        text('heading', 'Heading', { max: 80, required: true }),
+        text('countLabel', 'Word after the number', {
+          max: 30,
+          hint: 'The small label shows the number of publications, for example "12 publications". This is the word after it.',
+        }),
+      ],
+      defaults: {
+        heading: 'As Featured On',
+        countLabel: 'publications',
+      },
+    },
+    {
+      key: 'grid',
+      label: 'Publications',
+      description:
+        'The cards come from the As Featured module. Only the link text on each card is edited here.',
+      fields: [text('cardLabel', 'Link text on each card', { max: 40 })],
+      defaults: { cardLabel: 'Read Full Coverage' },
+    },
+    {
+      key: 'cta',
+      label: 'Closing box',
+      description: 'The dark box with two buttons under the cards.',
+      fields: [
+        text('heading', 'Heading', { max: 100, required: true }),
+        area('text', 'Text', { max: 300 }),
+        text('primaryLabel', 'First button: text', { max: 40 }),
+        link('primaryLink', 'First button: link'),
+        text('secondaryLabel', 'Second button: text', { max: 40 }),
+        link('secondaryLink', 'Second button: link'),
+      ],
+      defaults: {
+        heading: 'Explore the data behind the headlines',
+        text: 'Search shipment-level US import and export records, the same data that reporters and analysts rely on.',
+        primaryLabel: 'Search Live Data',
+        primaryLink: '/search-live-data',
+        secondaryLabel: 'Contact Us',
+        secondaryLink: '/contact-us',
+      },
+    },
+  ],
+};
+
+const CONTACT_PAGE: PageDef = {
+  key: 'contact-us',
+  title: 'Contact',
+  locked: ['hero'],
+  sections: [
+    {
+      key: 'hero',
+      label: 'Hero',
+      description:
+        'The top of the Contact page. The two buttons use the first email and the first phone number of Site Settings.',
+      fields: [
+        badge(),
+        text('titleTop', 'Heading, first part', { max: 60, required: true }),
+        text('titleAccent', 'Heading, highlighted part', {
+          max: 60,
+          hint: 'Shown in colour after the first part.',
+        }),
+        area('text', 'Text', { max: 400 }),
+        text('emailLabel', 'Email button text', { max: 30 }),
+        text('phoneLabel', 'Phone button text', { max: 30 }),
+      ],
+      defaults: {
+        badge: 'Contact our experts',
+        titleTop: 'Tell us your',
+        titleAccent: 'data requirement',
+        text: 'Share what you are looking for, such as a product, HS code, country or market, and our team will guide you to the right US trade data.',
+        emailLabel: 'Email us',
+        phoneLabel: 'Call us',
+      },
+    },
+    {
+      key: 'details',
+      label: 'Contact details',
+      description:
+        'The cards on the left. The emails, phone numbers and address themselves are edited in Site Settings (Contact), so they are the same everywhere. The enquiry form on the right is not edited here.',
+      fields: [
+        text('emailTitle', 'Email card: title', { max: 40 }),
+        text('phoneTitle', 'Phone card: title', { max: 40 }),
+        text('addressTitle', 'Address card: title', { max: 40 }),
+        text('company', 'Company name', {
+          max: 120,
+          hint: 'Leave empty to keep the built-in name.',
+        }),
+        text('companyText', 'Text under the company name', { max: 160 }),
+      ],
+      defaults: {
+        emailTitle: 'Email us',
+        phoneTitle: 'Call us',
+        addressTitle: 'Visit us',
+        company: '',
+        companyText: 'USimportdata is an exclusive product of TradeImeX.',
+      },
+    },
+    {
+      key: 'map',
+      label: 'Map',
+      description:
+        'The Google map at the bottom. In Google Maps choose Share, then Embed a map, and copy only the address inside src="...". It must start with https://www.google.com/maps/embed.',
+      fields: [
+        text('mapUrl', 'Map embed address', { max: 1500 }),
+        text('mapTitle', 'Map description', {
+          max: 120,
+          hint: 'Read out by screen readers.',
+        }),
+      ],
+      defaults: {
+        mapUrl:
+          'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3499.3175847554717!2d77.1368446!3d28.71005349999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d071148ef8341%3A0xe55ab5577ff48f81!2sTradeImex%20-%20Global%20Trade%20Import%20Export%20Data%20Provider!5e0!3m2!1sen!2sin!4v1795002795865!5m2!1sen!2sin',
+        mapTitle: 'TradeImex office location on Google Maps',
+      },
+    },
+  ],
+};
+
 export const PAGE_DEFINITIONS: Record<string, PageDef> = {
   home: HOME,
   about: ABOUT,
+  clients: CLIENTS,
+  'as-featured': AS_FEATURED,
   shared: SHARED,
+  'contact-us': CONTACT_PAGE,
+  'terms-of-use': TERMS_OF_USE,
+  'privacy-policy': PRIVACY_POLICY,
+  disclaimer: DISCLAIMER,
 };
 
 /* ---------- helpers ---------- */
