@@ -42,6 +42,7 @@ enum NavLocation {
 enum TradeType {
   import
   export
+  both
 }
 
 enum SubmissionStatus {
@@ -262,6 +263,21 @@ model Seo {
   @@map("seo")
 }
 
+model SchemaMarkup {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(120)
+  code      String    @db.LongText // the JSON-LD
+  scope     String    @default("all") @db.VarChar(10) // all, only, except
+  paths     Json? // the ticked page paths, used by "only" and "except"
+  active    Boolean   @default(true)
+  order     Int       @default(0)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+ 
+  @@map("schema_markups")
+}
+
 // ---------- redirects ----------
 model Redirect {
   id         Int      @id @default(autoincrement())
@@ -309,6 +325,7 @@ model Setting {
   phones                 Json? 
   social                 Json?
   analyticsId            String?  @db.VarChar(60)
+  lastAuditCleanupAt     DateTime?
   updatedAt              DateTime @updatedAt
 
   logoLight      Media? @relation("SettingLogoLight", fields: [logoLightId], references: [id], onDelete: SetNull)
@@ -345,6 +362,7 @@ model Submission {
   tradeType   TradeType?
   requirement String?          @db.Text
   sourcePage  String?          @db.VarChar(190)
+  mailStatus  String   @default("pending") @db.VarChar(20)
   status      SubmissionStatus @default(new)
   notes       String?          @db.Text
   createdAt   DateTime         @default(now())

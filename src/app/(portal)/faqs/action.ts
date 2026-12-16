@@ -20,11 +20,13 @@ const list = z.array(item).max(30, 'At most 30 questions in a group').default([]
 const schema = z.object({
   locale: localeField,
   home: list,
-  about: list,
   import_page: list,
   export_page: list,
-  data_page: list,
   general: list,
+  faq_about: list,
+  faq_trade_data: list,
+  faq_business: list,
+  faq_pricing: list,
 });
 
 export const saveFaqsAction = defineAction(schema, async (input, user) => {

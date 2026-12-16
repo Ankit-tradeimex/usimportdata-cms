@@ -1,10 +1,12 @@
 export const FAQ_GROUPS = [
   { key: 'home', label: 'Home page' },
-  { key: 'about', label: 'About page' },
   { key: 'import_page', label: 'Import page' },
   { key: 'export_page', label: 'Export page' },
-  { key: 'data_page', label: 'Data pages' },
   { key: 'general', label: 'FAQ page' },
+  { key: 'faq_about', label: 'FAQ page · About us' },
+  { key: 'faq_trade_data', label: 'FAQ page · US trade data' },
+  { key: 'faq_business', label: 'FAQ page · Business in the US' },
+  { key: 'faq_pricing', label: 'FAQ page · Pricing' },
 ] as const;
 
 export type FaqKey = (typeof FAQ_GROUPS)[number]['key'];

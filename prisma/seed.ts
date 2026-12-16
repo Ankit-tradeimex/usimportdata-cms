@@ -21,6 +21,7 @@ const PAGES = [
   { key: 'as-featured', path: '/as-featured' },
   { key: 'import', path: '/us-import-data' },
   { key: 'export', path: '/us-export-data' },
+  { key: 'faqs', path: '/faqs' },
   { key: 'search-live-data', path: '/search-live-data' },
   { key: 'ai-search', path: '/ai-search' },
   { key: 'shared', path: '/shared-content' }, // not a real page: it holds content shared by many pages

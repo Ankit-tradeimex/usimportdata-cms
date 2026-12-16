@@ -17,6 +17,7 @@ import {
   Phone,
   Scale,
   ScrollText,
+  Braces,
   Search,
   Settings,
   ShieldCheck,
@@ -26,6 +27,7 @@ import {
   Users,
   type LucideIcon,
   Smile,
+  Sparkles,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -50,7 +52,9 @@ export const NAV: NavGroup[] = [
       { label: 'Import Page', href: '/pages/import', icon: ArrowDownToLine, ready: true },
       { label: 'Export Page', href: '/pages/export', icon: ArrowUpFromLine, ready: true },
       { label: 'As Featured Page', href: '/pages/as-featured', icon: Newspaper, ready: true },
-      { label: 'Search Live', href: '/pages/search-live', icon: Search, ready: true },
+      { label: 'FAQ Page', href: '/pages/faqs', icon: CircleHelp, ready: true },
+      { label: 'AI Search', href: '/pages/ai-search', icon: Sparkles, ready: true },
+      { label: 'Search Live Data', href: '/pages/search-live-data', icon: Search, ready: true },
       { label: 'Terms of Use', href: '/pages/terms-of-use', icon: ScrollText, ready: true },
       { label: 'Privacy Policy', href: '/pages/privacy-policy', icon: ShieldCheck, ready: true },
       { label: 'Disclaimer', href: '/pages/disclaimer', icon: Scale, ready: true },
@@ -64,29 +68,30 @@ export const NAV: NavGroup[] = [
       { label: 'As Featured', href: '/featured', icon: Newspaper, ready: true },
       { label: 'Happy Clients', href: '/clients', icon: Smile, ready: true },
 
-      { label: 'Directories', href: '/directories', icon: FolderTree },
-      { label: 'Data Page Text', href: '/data-text', icon: Type },
+      // { label: 'Directories', href: '/directories', icon: FolderTree },
+      // { label: 'Data Page Text', href: '/data-text', icon: Type },
     ],
   },
   {
     title: 'SEO & Site',
     items: [
       { label: 'SEO', href: '/seo', icon: Globe, ready: true },
-      { label: 'Redirects', href: '/redirects', icon: ArrowRightLeft },
+      // { label: 'Redirects', href: '/redirects', icon: ArrowRightLeft },
       { label: 'Navigation', href: '/navigation', icon: ListTree, ready: true },
+      { label: 'Schema', href: '/schema', icon: Braces, ready: true },
       { label: 'Site Settings', href: '/settings', icon: Settings, ready: true },
     ],
   },
   {
     title: 'Inbox',
-    items: [{ label: 'Submissions', href: '/submissions', icon: Inbox }],
+    items: [{ label: 'Submissions', href: '/submissions', icon: Inbox, ready: true }],
   },
   {
     title: 'System',
     items: [
       { label: 'Media', href: '/media', icon: ImageIcon, ready: true },
-      { label: 'Activity', href: '/activity', icon: Activity },
-      { label: 'Trash', href: '/trash', icon: Trash2 },
+      { label: 'Activity', href: '/activity', icon: Activity, ready: true },
+      { label: 'Trash', href: '/trash', icon: Trash2, ready: true },
       { label: 'Users', href: '/users', icon: Users, ready: true, ownerOnly: true },
     ],
   },

@@ -5,6 +5,7 @@ export const tags = {
   page: (key: string, locale: Locale) => `page:${key}:${locale}`,
   faqs: (locale: Locale) => `faqs:${locale}`,
   settings: (locale: Locale) => `settings:${locale}`,
+  schema: () => 'schema',
   nav: (locale: Locale) => `nav:${locale}`,
   seo: (locale: Locale) => `seo:${locale}`,
   textTemplates: (locale: Locale) => `text-templates:${locale}`,

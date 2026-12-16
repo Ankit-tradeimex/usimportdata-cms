@@ -1,5 +1,7 @@
+import { after } from 'next/server';
 import { headers } from 'next/headers';
 import { db } from '@/lib/db';
+import { runCleanupIfDue } from '@/lib/cleanup';
 import type { Prisma } from '@/generated/prisma/client';
 
 type AuditAction = Prisma.AuditLogCreateInput['action'];
@@ -32,6 +34,15 @@ function clean(value: unknown): Prisma.InputJsonValue | undefined {
   return JSON.parse(JSON.stringify(value, (key, v) => (SECRET_KEYS.has(key) ? '[hidden]' : v)));
 }
 
+// after the response is sent, check whether today's cleanup is due (does nothing most of the time)
+function scheduleCleanup() {
+  try {
+    after(() => runCleanupIfDue());
+  } catch {
+    // not inside a request (for example a script): nothing to schedule
+  }
+}
+
 // pass a transaction client as `client` to save the log in the same transaction as the change
 export async function writeAudit(
   entry: AuditEntry,
@@ -51,6 +62,7 @@ export async function writeAudit(
       ...meta,
     },
   });
+  scheduleCleanup();
 }
 
 // { field: { from, to } } for every field whose value changed
@@ -85,7 +97,7 @@ export async function withAudit<T>(
 ): Promise<T> {
   const meta = await getRequestMeta(); // read before the transaction starts
 
-  return db.$transaction(
+  const saved = await db.$transaction(
     async (tx) => {
       const result = await run(tx);
 
@@ -114,4 +126,7 @@ export async function withAudit<T>(
     },
     { maxWait: 10000, timeout: 60000 },
   );
+
+  scheduleCleanup();
+  return saved;
 }
